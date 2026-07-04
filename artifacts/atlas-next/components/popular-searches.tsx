@@ -3,17 +3,18 @@
 // here implies functionality that doesn't exist yet.
 const popularSearches = [
   "AIIMS Delhi",
-  "SMS Hospital Jaipur",
-  "Apollo Hospitals",
-  "Medical Reports",
   "OPD Registration",
+  "Blood Test Report",
+  "Apollo Hospitals",
+  "MRI Test",
+  "Insurance Help",
 ] as const;
 
 export function PopularSearches() {
   return (
     <section aria-labelledby="popular-searches-heading">
       <h2 id="popular-searches-heading" className="text-xl font-semibold">
-        Popular searches
+        People are searching for
       </h2>
       <ul className="mt-4 flex flex-wrap gap-2">
         {popularSearches.map((term) => (

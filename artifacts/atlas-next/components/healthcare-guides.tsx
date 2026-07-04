@@ -21,7 +21,7 @@ export function HealthcareGuides() {
   return (
     <section aria-labelledby="healthcare-guides-heading">
       <h2 id="healthcare-guides-heading" className="text-xl font-semibold">
-        Healthcare guides
+        Popular Healthcare Guides
       </h2>
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
         {guides.map((guide) => (

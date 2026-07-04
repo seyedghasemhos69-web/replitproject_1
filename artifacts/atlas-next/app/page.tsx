@@ -4,6 +4,7 @@ import { QuickActions } from "@/components/quick-actions";
 import { PopularSearches } from "@/components/popular-searches";
 import { TrustSection } from "@/components/trust-section";
 import { HealthcareGuides } from "@/components/healthcare-guides";
+import { ComingSoon } from "@/components/coming-soon";
 import { Footer } from "@/components/footer";
 
 // Server Component (default — no "use client" directive). FEATURE-001:
@@ -28,6 +29,9 @@ export default function Home() {
         </Container>
         <Container>
           <HealthcareGuides />
+        </Container>
+        <Container>
+          <ComingSoon />
         </Container>
       </main>
       <Footer />
