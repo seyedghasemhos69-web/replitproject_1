@@ -2,32 +2,36 @@ import { Switch, Route, Router as WouterRouter } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+
+import { RootLayout } from "@/components/layout/RootLayout";
+
+import Home from "@/pages/home";
+import Hospitals from "@/pages/hospitals";
+import Guides from "@/pages/guides";
+import Reports from "@/pages/reports";
+import SearchPage from "@/pages/search";
+import About from "@/pages/about";
+import Privacy from "@/pages/privacy";
+import Terms from "@/pages/terms";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient();
 
-// TODO(product): this is a placeholder landing route. Replace with real
-// pages once product requirements and page/navigation structure are defined.
-// See src/app/README.md and src/pages/ for where new routes should live.
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Project Atlas</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Engineering foundation ready. No product pages have been built yet.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function Router() {
   return (
-    <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
+    <RootLayout>
+      <Switch>
+        <Route path="/" component={Home} />
+        <Route path="/hospitals" component={Hospitals} />
+        <Route path="/guides" component={Guides} />
+        <Route path="/reports" component={Reports} />
+        <Route path="/search" component={SearchPage} />
+        <Route path="/about" component={About} />
+        <Route path="/privacy" component={Privacy} />
+        <Route path="/terms" component={Terms} />
+        <Route component={NotFound} />
+      </Switch>
+    </RootLayout>
   );
 }
 
