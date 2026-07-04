@@ -1,23 +1,23 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
 // Root layout is a Server Component by default (no "use client" directive).
 // Keep it that way — only mark a component "use client" when it needs
 // browser-only APIs (state, effects, event handlers, context).
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+//
+// Font matches the existing Vite app (artifacts/atlas-web) for visual
+// consistency across the two frontends during the transition period.
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta-sans",
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Atlas",
-  description: "Engineering foundation for the Atlas healthcare platform (Next.js App Router).",
+  title: "Atlas — Navigate your healthcare with confidence",
+  description:
+    "Atlas helps people find the right hospital, understand outpatient procedures, and make sense of medical reports.",
 };
 
 export default function RootLayout({
@@ -27,9 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {children}
-      </body>
+      <body className={`${plusJakartaSans.variable} antialiased`}>{children}</body>
     </html>
   );
 }
