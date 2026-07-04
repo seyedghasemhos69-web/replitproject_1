@@ -120,7 +120,7 @@ const relatedHospitals = [
 ] as const;
 
 export default async function HospitalPage({ params }: HospitalPageProps) {
-  await params;
+  const { slug } = await params;
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -135,7 +135,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
       </Container>
 
       <Container>
-        <HospitalQuickActions />
+        <HospitalQuickActions slug={slug} />
       </Container>
 
       <Container>
