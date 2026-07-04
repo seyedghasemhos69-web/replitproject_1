@@ -1,0 +1,1 @@
+- [ESLint react-hooks config in this workspace](eslint-react-hooks-config.md) — full `recommended` preset is too strict for vendored scaffold code; curated subset used instead.
