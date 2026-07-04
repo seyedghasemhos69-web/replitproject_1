@@ -20,6 +20,10 @@ export default tseslint.config(
       "**/.cache/**",
       "**/generated/**",
       "**/*.tsbuildinfo",
+      // Next.js build output (artifacts/*-next-style apps) — generated code,
+      // not hand-written app code.
+      "**/.next/**",
+      "**/next-env.d.ts",
       // Replit platform tooling, not workspace application code.
       ".local/**",
       // Vendored shadcn/ui component kit + scaffold hooks shipped by the

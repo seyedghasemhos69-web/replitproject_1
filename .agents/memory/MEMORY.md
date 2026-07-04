@@ -1,1 +1,2 @@
 - [ESLint react-hooks config in this workspace](eslint-react-hooks-config.md) — full `recommended` preset is too strict for vendored scaffold code; curated subset used instead.
+- [eslint-config-next breaks root ESLint 10](nextjs-eslint-config-next-incompatibility.md) — drop Next.js's generated eslint.config.mjs, rely on shared root config, ignore `.next/**`.
