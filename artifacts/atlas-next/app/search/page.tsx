@@ -37,16 +37,19 @@ const hospitalResults = [
     title: "AIIMS Delhi",
     subtitle: "New Delhi",
     meta: ["Government", "Multi-specialty"],
+    slug: "aiims-delhi",
   },
   {
     title: "Apollo Hospitals Delhi",
     subtitle: "New Delhi",
     meta: ["Private", "Multi-specialty"],
+    slug: "apollo-hospitals-delhi",
   },
   {
     title: "SMS Hospital Jaipur",
     subtitle: "Jaipur",
     meta: ["Government", "Multi-specialty"],
+    slug: "sms-hospital-jaipur",
   },
 ] as const;
 
@@ -126,7 +129,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                   subtitle={hospital.subtitle}
                   meta={[...hospital.meta]}
                   actions={[
-                    { label: "View Hospital", href: "/find-hospital" },
+                    { label: "View Hospital", href: `/hospital/${hospital.slug}` },
                     { label: "OPD Information", href: "/opd-information" },
                     { label: "Departments", href: "/find-department" },
                   ]}

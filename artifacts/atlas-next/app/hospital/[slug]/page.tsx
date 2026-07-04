@@ -1,0 +1,336 @@
+import type { Metadata } from "next";
+import { Container } from "@/components/container";
+import { HospitalHeader } from "@/components/hospital-header";
+import { HospitalSearchBar } from "@/components/hospital-search-bar";
+import { HospitalQuickActions } from "@/components/hospital-quick-actions";
+import { SearchResultSection } from "@/components/search-result-section";
+import { SearchResultCard } from "@/components/search-result-card";
+import { FacilityCard } from "@/components/facility-card";
+import { FaqItem } from "@/components/faq-item";
+import { GuideCard } from "@/components/guide-card";
+import {
+  ClipboardIcon,
+  MapPinIcon,
+  UserIcon,
+  FileTextIcon,
+  ClockIcon,
+  CalendarIcon,
+  AlertTriangleIcon,
+  HospitalIcon,
+  PillIcon,
+  FlaskIcon,
+  DropletIcon,
+  ParkingIcon,
+  CupIcon,
+  AccessibilityIcon,
+} from "@/components/icons";
+
+// FEATURE-003: Hospital Profile Experience. Server Component — a fixed,
+// clearly-placeholder hospital profile rendered for any slug. No real
+// hospital data, API calls, or database access: this establishes the page
+// layout and reusable components a future hospital data source will plug
+// into (see the summary of architectural decisions delivered alongside
+// this feature).
+type HospitalPageProps = {
+  params: Promise<{ slug: string }>;
+};
+
+export async function generateMetadata({ params }: HospitalPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  return {
+    title: `Hospital Profile (${slug}) — Atlas`,
+  };
+}
+
+const departments = [
+  { title: "Cardiology", subtitle: "Heart and cardiovascular care." },
+  { title: "Neurology", subtitle: "Brain, spine, and nervous system care." },
+  { title: "Orthopedics", subtitle: "Bones, joints, and musculoskeletal care." },
+  { title: "Pediatrics", subtitle: "Care for infants, children, and adolescents." },
+] as const;
+
+const opdInfo = [
+  { title: "General OPD Timing", subtitle: "Placeholder — not yet sourced from this hospital." },
+  { title: "Registration Timing", subtitle: "Placeholder — not yet sourced from this hospital." },
+  { title: "Appointment Method", subtitle: "Placeholder — not yet sourced from this hospital." },
+] as const;
+
+const facilities = [
+  { label: "Pharmacy", icon: <PillIcon className="size-5" /> },
+  { label: "Laboratory", icon: <FlaskIcon className="size-5" /> },
+  { label: "Blood Bank", icon: <DropletIcon className="size-5" /> },
+  { label: "Emergency", icon: <AlertTriangleIcon className="size-5" /> },
+  { label: "Parking", icon: <ParkingIcon className="size-5" /> },
+  { label: "Cafeteria", icon: <CupIcon className="size-5" /> },
+  { label: "Accessibility", icon: <AccessibilityIcon className="size-5" /> },
+] as const;
+
+const beforeYouVisit = [
+  {
+    title: "Documents to Carry",
+    subtitle: "What identification and paperwork to bring with you.",
+  },
+  {
+    title: "Registration Process",
+    subtitle: "What to expect when registering at this hospital.",
+  },
+  { title: "OPD Tips", subtitle: "Practical tips for a smoother outpatient visit." },
+  {
+    title: "First-Time Visitor Guide",
+    subtitle: "An overview for anyone visiting this hospital for the first time.",
+  },
+] as const;
+
+const guides = [
+  {
+    title: "How OPD Registration Works",
+    description: "A walkthrough of what to expect when registering for an outpatient visit.",
+  },
+  {
+    title: "Understanding Blood Test Reports",
+    description: "Plain-language explanations of common blood test values.",
+  },
+  {
+    title: "Preparing for Your Hospital Visit",
+    description: "What to bring and how to prepare before you arrive.",
+  },
+] as const;
+
+const faqs = [
+  {
+    question: "Do I need to book an appointment for OPD visits?",
+    answer:
+      "This will be answered with hospital-specific information once verified data is available.",
+  },
+  {
+    question: "What documents should I bring?",
+    answer:
+      "This will be answered with hospital-specific information once verified data is available.",
+  },
+  {
+    question: "Is emergency care available 24/7?",
+    answer:
+      "This will be answered with hospital-specific information once verified data is available.",
+  },
+] as const;
+
+const relatedHospitals = [
+  { title: "Apollo Hospitals Delhi", subtitle: "New Delhi", slug: "apollo-hospitals-delhi" },
+  { title: "SMS Hospital Jaipur", subtitle: "Jaipur", slug: "sms-hospital-jaipur" },
+] as const;
+
+export default async function HospitalPage({ params }: HospitalPageProps) {
+  await params;
+
+  return (
+    <main className="flex min-h-screen flex-col gap-10 py-10">
+      <Container className="flex flex-col gap-6">
+        <HospitalHeader
+          name="Hospital Name Placeholder"
+          city="City Placeholder"
+          type="Multi-specialty"
+          lastUpdated="Placeholder — not yet connected to live data"
+        />
+        <HospitalSearchBar />
+      </Container>
+
+      <Container>
+        <HospitalQuickActions />
+      </Container>
+
+      <Container>
+        <section aria-labelledby="hospital-overview-heading">
+          <h2 id="hospital-overview-heading" className="text-xl font-semibold">
+            Hospital Overview
+          </h2>
+          <p className="mt-3 max-w-2xl text-muted-foreground">
+            This is a placeholder overview for this hospital. Once verified hospital data is
+            available, this section will describe the hospital's services, specialties, and
+            general information.
+          </p>
+        </section>
+      </Container>
+
+      <Container>
+        <SearchResultSection
+          id="hospital-status-heading"
+          title="Hospital Status"
+          description="Placeholder status indicators — not live data."
+        >
+          <SearchResultCard
+            icon={<ClipboardIcon className="size-5" />}
+            title="OPD Available"
+            subtitle="Placeholder status."
+          />
+          <SearchResultCard
+            icon={<AlertTriangleIcon className="size-5" />}
+            title="Emergency 24×7"
+            subtitle="Placeholder status."
+          />
+          <SearchResultCard
+            icon={<CalendarIcon className="size-5" />}
+            title="Online Appointment"
+            subtitle="Not yet available."
+            meta={["Future"]}
+          />
+          <SearchResultCard
+            icon={<ClockIcon className="size-5" />}
+            title="Last Updated"
+            subtitle="Placeholder — not yet connected to live data."
+          />
+        </SearchResultSection>
+      </Container>
+
+      <Container>
+        <SearchResultSection
+          id="hospital-opd-heading"
+          title="OPD Information"
+          description="Outpatient department timings and registration guidance."
+        >
+          {opdInfo.map((item) => (
+            <SearchResultCard
+              key={item.title}
+              icon={<ClockIcon className="size-5" />}
+              title={item.title}
+              subtitle={item.subtitle}
+            />
+          ))}
+        </SearchResultSection>
+      </Container>
+
+      <Container>
+        <SearchResultSection
+          id="hospital-departments-heading"
+          title="Departments"
+          description="Departments available at this hospital."
+        >
+          {departments.map((department) => (
+            <SearchResultCard
+              key={department.title}
+              icon={<MapPinIcon className="size-5" />}
+              title={department.title}
+              subtitle={department.subtitle}
+            />
+          ))}
+        </SearchResultSection>
+      </Container>
+
+      <Container>
+        <SearchResultSection
+          id="hospital-doctors-heading"
+          title="Doctor Directory"
+          description="Doctor profiles for this hospital."
+        >
+          {/*
+            TODO(data-integrity): doctor information must only ever be
+            displayed once it is sourced from verified hospital data. No
+            fake doctor names/specializations are used here — generic
+            profile placeholders only, on purpose.
+          */}
+          {[1, 2, 3].map((placeholder) => (
+            <SearchResultCard
+              key={placeholder}
+              icon={<UserIcon className="size-5" />}
+              title="Doctor Profile Placeholder"
+              subtitle="Doctor details will appear here once sourced from verified hospital data."
+            />
+          ))}
+        </SearchResultSection>
+      </Container>
+
+      <Container>
+        <section aria-labelledby="hospital-facilities-heading">
+          <h2 id="hospital-facilities-heading" className="text-xl font-semibold">
+            Facilities
+          </h2>
+          <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
+            {facilities.map((facility) => (
+              <FacilityCard key={facility.label} icon={facility.icon} label={facility.label} />
+            ))}
+          </div>
+        </section>
+      </Container>
+
+      <Container>
+        <SearchResultSection
+          id="hospital-before-visit-heading"
+          title="Before You Visit"
+          description="What to know before you arrive."
+        >
+          {beforeYouVisit.map((item) => (
+            <SearchResultCard
+              key={item.title}
+              icon={<FileTextIcon className="size-5" />}
+              title={item.title}
+              subtitle={item.subtitle}
+            />
+          ))}
+        </SearchResultSection>
+      </Container>
+
+      <Container>
+        <section aria-labelledby="hospital-guides-heading">
+          <h2 id="hospital-guides-heading" className="text-xl font-semibold">
+            Healthcare Guides
+          </h2>
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {guides.map((guide) => (
+              <GuideCard key={guide.title} {...guide} />
+            ))}
+          </div>
+        </section>
+      </Container>
+
+      <Container>
+        <section
+          id="hospital-emergency-heading"
+          aria-labelledby="hospital-emergency-heading"
+          className="flex flex-col gap-3 rounded-xl border border-border bg-card p-6"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangleIcon className="size-5 text-destructive" />
+            <h2 id="hospital-emergency-heading" className="text-xl font-semibold">
+              Emergency
+            </h2>
+          </div>
+          <p className="max-w-2xl text-sm text-muted-foreground">
+            In a medical emergency, go to the nearest emergency department immediately or call
+            your local emergency number. Hospital-specific emergency contact details will appear
+            here once sourced from verified data.
+          </p>
+        </section>
+      </Container>
+
+      <Container>
+        <section aria-labelledby="hospital-faq-heading">
+          <h2 id="hospital-faq-heading" className="text-xl font-semibold">
+            Frequently Asked Questions
+          </h2>
+          <div className="mt-4 flex flex-col gap-3">
+            {faqs.map((faq) => (
+              <FaqItem key={faq.question} question={faq.question} answer={faq.answer} />
+            ))}
+          </div>
+        </section>
+      </Container>
+
+      <Container>
+        <SearchResultSection
+          id="hospital-related-heading"
+          title="Related Hospitals"
+          description="Other hospitals you might want to look at."
+        >
+          {relatedHospitals.map((hospital) => (
+            <SearchResultCard
+              key={hospital.title}
+              icon={<HospitalIcon className="size-5" />}
+              title={hospital.title}
+              subtitle={hospital.subtitle}
+              actions={[{ label: "View Hospital", href: `/hospital/${hospital.slug}` }]}
+            />
+          ))}
+        </SearchResultSection>
+      </Container>
+    </main>
+  );
+}
