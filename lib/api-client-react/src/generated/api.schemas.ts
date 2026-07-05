@@ -80,3 +80,72 @@ export interface HospitalUpdate {
   lastVerifiedAt?: string | null;
 }
 
+export type GuideStatus = typeof GuideStatus[keyof typeof GuideStatus];
+
+
+export const GuideStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface Guide {
+  id: number;
+  slug: string;
+  title: string;
+  summary: string;
+  content: string;
+  category: string;
+  status: GuideStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GuideInput {
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  summary: string;
+  /** @minLength 1 */
+  content: string;
+  /** @minLength 1 */
+  category: string;
+  status?: GuideStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface GuideUpdate {
+  /** @minLength 1 */
+  title?: string;
+  /** @minLength 1 */
+  summary?: string;
+  /** @minLength 1 */
+  content?: string;
+  /** @minLength 1 */
+  category?: string;
+  status?: GuideStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+/**
+ * Replaces the full set of hospitals a guide is associated with.
+ */
+export interface GuideHospitalIds {
+  hospitalIds: number[];
+}
+

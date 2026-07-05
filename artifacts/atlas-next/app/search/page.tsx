@@ -5,6 +5,7 @@ import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
 import { EmptySearchState } from "@/components/empty-search-state";
 import { listHospitals } from "@/lib/hospitals";
+import { listPublishedGuides } from "@/lib/guides";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -16,9 +17,12 @@ import {
 // FEATURE-002: Universal Healthcare Search Experience. Server Component.
 //
 // Capability-002 replaced the Hospitals section with real database data
-// (see lib/hospitals.ts). Every other section (OPD, Departments, Doctors,
-// Guides) intentionally remains hardcoded placeholder data — no search
-// logic/ranking exists for any of it yet, hospital or otherwise.
+// (see lib/hospitals.ts). Capability-003 replaced the Guides section with
+// real published Guide data (see lib/guides.ts), matched via simple
+// case-insensitive substring matching on title/summary/category — no
+// ranking/relevance scoring exists yet. OPD and Departments/Doctors
+// intentionally remain hardcoded placeholder data — no real entities exist
+// for them yet.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -55,27 +59,21 @@ const departmentResults = [
   { title: "Neurology", subtitle: "Brain, spine, and nervous system care." },
 ] as const;
 
-const guideResults = [
-  {
-    title: "How OPD Registration Works",
-    subtitle: "A walkthrough of what to expect when registering for an outpatient visit.",
-  },
-  {
-    title: "Understanding Blood Test Reports",
-    subtitle: "Plain-language explanations of common blood test values.",
-  },
-  {
-    title: "Preparing for Your Hospital Visit",
-    subtitle: "What to bring and how to prepare before you arrive.",
-  },
-] as const;
-
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
   const hasQuery = query.length > 0;
 
   const hospitals = hasQuery ? await listHospitals() : [];
+
+  const guides = hasQuery ? await listPublishedGuides() : [];
+  const normalizedQuery = query.toLowerCase();
+  const matchedGuides = guides.filter(
+    (guide) =>
+      guide.title.toLowerCase().includes(normalizedQuery) ||
+      guide.summary.toLowerCase().includes(normalizedQuery) ||
+      guide.category.toLowerCase().includes(normalizedQuery),
+  );
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-12">
@@ -172,20 +170,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               ))}
             </SearchResultSection>
 
-            <SearchResultSection
-              id="search-guides-heading"
-              title="Healthcare Guides"
-              description="Guides that may help with your search."
-            >
-              {guideResults.map((guide) => (
-                <SearchResultCard
-                  key={guide.title}
-                  icon={<BookOpenIcon className="size-5" />}
-                  title={guide.title}
-                  subtitle={guide.subtitle}
-                />
-              ))}
-            </SearchResultSection>
+            {matchedGuides.length > 0 && (
+              <SearchResultSection
+                id="search-guides-heading"
+                title="Healthcare Guides"
+                description="Guides that may help with your search."
+              >
+                {matchedGuides.map((guide) => (
+                  <SearchResultCard
+                    key={guide.id}
+                    icon={<BookOpenIcon className="size-5" />}
+                    title={guide.title}
+                    subtitle={guide.summary}
+                    meta={[guide.category]}
+                    actions={[{ label: "View Guide", href: `/guides/${guide.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
           </>
         ) : (
           <EmptySearchState />

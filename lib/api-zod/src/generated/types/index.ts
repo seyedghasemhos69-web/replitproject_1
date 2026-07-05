@@ -7,6 +7,11 @@
  */
 
 export * from './errorResponse';
+export * from './guide';
+export * from './guideHospitalIds';
+export * from './guideInput';
+export * from './guideStatus';
+export * from './guideUpdate';
 export * from './healthStatus';
 export * from './hospital';
 export * from './hospitalInput';

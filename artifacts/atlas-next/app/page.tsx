@@ -8,14 +8,17 @@ import { HealthcareGuides } from "@/components/healthcare-guides";
 import { ComingSoon } from "@/components/coming-soon";
 import { Footer } from "@/components/footer";
 import { listFeaturedHospitals } from "@/lib/hospitals";
+import { listLatestPublishedGuides } from "@/lib/guides";
 
 // Server Component (default — no "use client" directive). FEATURE-001:
 // Atlas Homepage Experience, extended in Capability-002 with a real
-// "Featured Hospitals" section sourced from the database. Everything else
-// on this page remains placeholder content — no auth, no other real
+// "Featured Hospitals" section and in Capability-003 with a real
+// "Healthcare Guides" section, both sourced from the database. Everything
+// else on this page remains placeholder content — no auth, no other real
 // business data.
 export default async function Home() {
   const featuredHospitals = await listFeaturedHospitals(4);
+  const latestGuides = await listLatestPublishedGuides(3);
 
   return (
     <>
@@ -36,7 +39,7 @@ export default async function Home() {
           <TrustSection />
         </Container>
         <Container>
-          <HealthcareGuides />
+          <HealthcareGuides guides={latestGuides} />
         </Container>
         <Container>
           <ComingSoon />

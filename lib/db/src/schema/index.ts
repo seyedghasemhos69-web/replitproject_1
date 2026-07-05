@@ -17,7 +17,9 @@
 //   export type Post = typeof postsTable.$inferSelect;
 
 export * from "./hospitals";
+export * from "./guides";
+export * from "./hospital-guides";
 
-// TODO(Capability-002+): departments, doctors, and OPD schedules will be
+// TODO(Capability-004+): departments, doctors, and OPD schedules will be
 // separate tables here, each referencing hospitalsTable.id via a foreign
 // key. Do not fold them into the hospitals table.

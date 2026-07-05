@@ -1,5 +1,5 @@
 /**
- * Turns a hospital name into a URL-safe slug base, e.g.
+ * Turns a name into a URL-safe slug base, e.g.
  * "AIIMS Delhi (Main Campus)" -> "aiims-delhi-main-campus".
  */
 export function slugify(input: string): string {
@@ -13,13 +13,16 @@ export function slugify(input: string): string {
 /**
  * Generates a slug from `name` and appends a numeric suffix until
  * `exists` reports the candidate is free. `exists` should check uniqueness
- * against persisted records (e.g. HospitalRepository.findBySlug).
+ * against persisted records (e.g. HospitalRepository.findBySlug,
+ * GuideRepository.findBySlug). `fallback` is used when `name` slugifies to
+ * an empty string (e.g. all-punctuation input).
  */
 export async function generateUniqueSlug(
   name: string,
   exists: (candidate: string) => Promise<boolean>,
+  fallback = "hospital",
 ): Promise<string> {
-  const base = slugify(name) || "hospital";
+  const base = slugify(name) || fallback;
   let candidate = base;
   let suffix = 1;
 

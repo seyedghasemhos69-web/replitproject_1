@@ -194,3 +194,257 @@ export const DeleteHospitalParams = zod.object({
 export const DeleteHospitalResponse = zod.void()
 
 
+/**
+ * @summary List published guides associated with a hospital
+ */
+export const ListPublishedGuidesForHospitalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListPublishedGuidesForHospitalResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPublishedGuidesForHospitalResponse = zod.array(ListPublishedGuidesForHospitalResponseItem)
+
+
+/**
+ * @summary List all guides
+ */
+export const ListGuidesResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListGuidesResponse = zod.array(ListGuidesResponseItem)
+
+
+/**
+ * @summary Create a guide
+ */
+
+
+
+
+
+
+export const CreateGuideBody = zod.object({
+  "title": zod.string().min(1),
+  "summary": zod.string().min(1),
+  "content": zod.string().min(1),
+  "category": zod.string().min(1),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const CreateGuideResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List published guides
+ */
+export const ListPublishedGuidesResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPublishedGuidesResponse = zod.array(ListPublishedGuidesResponseItem)
+
+
+/**
+ * @summary Get a guide by slug
+ */
+export const GetGuideBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetGuideBySlugResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a guide by id
+ */
+export const GetGuideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetGuideResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a guide
+ */
+export const UpdateGuideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+
+export const UpdateGuideBody = zod.object({
+  "title": zod.string().min(1).optional(),
+  "summary": zod.string().min(1).optional(),
+  "content": zod.string().min(1).optional(),
+  "category": zod.string().min(1).optional(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const UpdateGuideResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a guide
+ */
+export const DeleteGuideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteGuideResponse = zod.void()
+
+
+/**
+ * @summary List hospitals associated with a guide
+ */
+export const ListHospitalsForGuideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListHospitalsForGuideResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "hospitalType": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "country": zod.string(),
+  "address": zod.string(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "emergencyAvailable": zod.boolean(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListHospitalsForGuideResponse = zod.array(ListHospitalsForGuideResponseItem)
+
+
+/**
+ * @summary Replace the set of hospitals a guide is associated with
+ */
+export const SetHospitalsForGuideParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SetHospitalsForGuideBody = zod.object({
+  "hospitalIds": zod.array(zod.number())
+}).describe('Replaces the full set of hospitals a guide is associated with.')
+
+export const SetHospitalsForGuideResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "hospitalType": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "country": zod.string(),
+  "address": zod.string(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "emergencyAvailable": zod.boolean(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const SetHospitalsForGuideResponse = zod.array(SetHospitalsForGuideResponseItem)
+
+

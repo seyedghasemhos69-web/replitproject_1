@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { Container } from "@/components/container";
 import { HospitalHeader } from "@/components/hospital-header";
 import { HospitalSearchBar } from "@/components/hospital-search-bar";
@@ -10,6 +11,7 @@ import { FacilityCard } from "@/components/facility-card";
 import { FaqItem } from "@/components/faq-item";
 import { GuideCard } from "@/components/guide-card";
 import { getHospitalBySlug } from "@/lib/hospitals";
+import { listPublishedGuidesForHospital } from "@/lib/guides";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -30,10 +32,13 @@ import {
 // FEATURE-003: Hospital Profile Experience. Server Component.
 //
 // Capability-002 connected the header (name/city/type/verified badge/last
-// verified date) to real Hospital data via lib/hospitals.ts. Everything
-// below the header — departments, doctors, OPD info, facilities, guides,
-// FAQs, related hospitals — remains placeholder content by design; those
-// entities don't exist yet (see the summary of future integration points).
+// verified date) to real Hospital data via lib/hospitals.ts. Capability-003
+// connected the "Healthcare Guides" section to real published Guide data
+// for this hospital via lib/guides.ts (falls back to the placeholder cards
+// below when the hospital has no published guides). Everything else below
+// the header — departments, doctors, OPD info, facilities, FAQs, related
+// hospitals — remains placeholder content by design; those entities don't
+// exist yet (see the summary of future integration points).
 type HospitalPageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -107,7 +112,9 @@ const beforeYouVisit = [
   },
 ] as const;
 
-const guides = [
+// Placeholder guides, shown only when this hospital has no real published
+// guides yet (see lib/guides.ts:listPublishedGuidesForHospital).
+const placeholderGuides = [
   {
     title: "How OPD Registration Works",
     description: "A walkthrough of what to expect when registering for an outpatient visit.",
@@ -152,6 +159,8 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
   if (!hospital) {
     notFound();
   }
+
+  const hospitalGuides = await listPublishedGuidesForHospital(hospital.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -306,9 +315,13 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
             Healthcare Guides
           </h2>
           <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            {guides.map((guide) => (
-              <GuideCard key={guide.title} {...guide} />
-            ))}
+            {hospitalGuides.length > 0
+              ? hospitalGuides.map((guide) => (
+                  <Link key={guide.id} href={`/guides/${guide.slug}`} className="block">
+                    <GuideCard title={guide.title} description={guide.summary} />
+                  </Link>
+                ))
+              : placeholderGuides.map((guide) => <GuideCard key={guide.title} {...guide} />)}
           </div>
         </section>
       </Container>

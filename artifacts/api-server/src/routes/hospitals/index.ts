@@ -7,10 +7,13 @@ import {
   GetHospitalParams,
   GetHospitalResponse,
   ListHospitalsResponse,
+  ListPublishedGuidesForHospitalParams,
+  ListPublishedGuidesForHospitalResponse,
   UpdateHospitalParams,
   UpdateHospitalResponse,
 } from "@workspace/api-zod";
 import { HospitalRepository } from "../../repositories/hospital.repository";
+import { GuideRepository } from "../../repositories/guide.repository";
 import { HospitalCreateSchema, HospitalUpdateSchema } from "../../validators/hospital";
 import { generateUniqueSlug } from "../../lib/slugify";
 
@@ -52,6 +55,23 @@ router.get("/hospitals/slug/:slug", async (req, res): Promise<void> => {
   }
 
   res.json(GetHospitalBySlugResponse.parse(hospital));
+});
+
+router.get("/hospitals/:id/guides/published", async (req, res): Promise<void> => {
+  const params = ListPublishedGuidesForHospitalParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.findById(params.data.id);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  const guides = await GuideRepository.listByHospital(params.data.id, { publishedOnly: true });
+  res.json(ListPublishedGuidesForHospitalResponse.parse(guides));
 });
 
 router.get("/hospitals/:id", async (req, res): Promise<void> => {

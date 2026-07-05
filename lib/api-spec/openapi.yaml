@@ -12,6 +12,8 @@ tags:
     description: Health operations
   - name: hospitals
     description: Hospital management operations
+  - name: guides
+    description: Guide management operations
 paths:
   /healthz:
     get:
@@ -165,6 +167,242 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/{id}/guides/published:
+    get:
+      operationId: listPublishedGuidesForHospital
+      tags: [hospitals, guides]
+      summary: List published guides associated with a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published guides for this hospital
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guide"
+  /guides:
+    get:
+      operationId: listGuides
+      tags: [guides]
+      summary: List all guides
+      responses:
+        "200":
+          description: List of guides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guide"
+    post:
+      operationId: createGuide
+      tags: [guides]
+      summary: Create a guide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuideInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guide"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /guides/published:
+    get:
+      operationId: listPublishedGuides
+      tags: [guides]
+      summary: List published guides
+      responses:
+        "200":
+          description: Published guides
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guide"
+  /guides/slug/{slug}:
+    get:
+      operationId: getGuideBySlug
+      tags: [guides]
+      summary: Get a guide by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Guide found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guide"
+        "404":
+          description: Guide not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /guides/{id}:
+    get:
+      operationId: getGuide
+      tags: [guides]
+      summary: Get a guide by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Guide found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guide"
+        "404":
+          description: Guide not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateGuide
+      tags: [guides]
+      summary: Update a guide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuideUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Guide"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guide not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteGuide
+      tags: [guides]
+      summary: Delete a guide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Guide not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /guides/{id}/hospitals:
+    get:
+      operationId: listHospitalsForGuide
+      tags: [guides, hospitals]
+      summary: List hospitals associated with a guide
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hospitals associated with this guide
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+        "404":
+          description: Guide not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setHospitalsForGuide
+      tags: [guides, hospitals]
+      summary: Replace the set of hospitals a guide is associated with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GuideHospitalIds"
+      responses:
+        "200":
+          description: Updated hospital associations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Guide not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -306,4 +544,115 @@ components:
         lastVerifiedAt:
           type: ["string", "null"]
           format: date-time
-
+    # Guide Management (Capability-003).
+    #
+    # Reusable healthcare knowledge objects. A Guide carries no
+    # hospital-specific content; the many-to-many relationship to hospitals
+    # is managed separately via /guides/{id}/hospitals so a single guide can
+    # be referenced from many hospital pages without duplication.
+    GuideStatus:
+      type: string
+      enum: [draft, published]
+    Guide:
+      type: object
+      required:
+        - id
+        - slug
+        - title
+        - summary
+        - content
+        - category
+        - status
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        status:
+          $ref: "#/components/schemas/GuideStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    GuideInput:
+      type: object
+      required:
+        - title
+        - summary
+        - content
+        - category
+      properties:
+        title:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        content:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/GuideStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    GuideUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        content:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/GuideStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    GuideHospitalIds:
+      type: object
+      description: Replaces the full set of hospitals a guide is associated with.
+      required:
+        - hospitalIds
+      properties:
+        hospitalIds:
+          type: array
+          items:
+            type: integer

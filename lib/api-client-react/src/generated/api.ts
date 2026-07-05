@@ -21,6 +21,10 @@ import type {
 
 import type {
   ErrorResponse,
+  Guide,
+  GuideHospitalIds,
+  GuideInput,
+  GuideUpdate,
   HealthStatus,
   Hospital,
   HospitalInput,
@@ -572,5 +576,749 @@ export const useDeleteHospital = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getDeleteHospitalMutationOptions(options));
+    }
+
+export const getListPublishedGuidesForHospitalUrl = (id: number,) => {
+
+
+
+
+  return `/api/hospitals/${id}/guides/published`
+}
+
+/**
+ * @summary List published guides associated with a hospital
+ */
+export const listPublishedGuidesForHospital = async (id: number, options?: RequestInit): Promise<Guide[]> => {
+
+  return customFetch<Guide[]>(getListPublishedGuidesForHospitalUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublishedGuidesForHospitalQueryKey = (id: number,) => {
+    return [
+    `/api/hospitals/${id}/guides/published`
+    ] as const;
+    }
+
+
+export const getListPublishedGuidesForHospitalQueryOptions = <TData = Awaited<ReturnType<typeof listPublishedGuidesForHospital>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedGuidesForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublishedGuidesForHospitalQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublishedGuidesForHospital>>> = ({ signal }) => listPublishedGuidesForHospital(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublishedGuidesForHospital>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublishedGuidesForHospitalQueryResult = NonNullable<Awaited<ReturnType<typeof listPublishedGuidesForHospital>>>
+export type ListPublishedGuidesForHospitalQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published guides associated with a hospital
+ */
+
+export function useListPublishedGuidesForHospital<TData = Awaited<ReturnType<typeof listPublishedGuidesForHospital>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedGuidesForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublishedGuidesForHospitalQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListGuidesUrl = () => {
+
+
+
+
+  return `/api/guides`
+}
+
+/**
+ * @summary List all guides
+ */
+export const listGuides = async ( options?: RequestInit): Promise<Guide[]> => {
+
+  return customFetch<Guide[]>(getListGuidesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGuidesQueryKey = () => {
+    return [
+    `/api/guides`
+    ] as const;
+    }
+
+
+export const getListGuidesQueryOptions = <TData = Awaited<ReturnType<typeof listGuides>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGuidesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGuides>>> = ({ signal }) => listGuides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGuides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGuidesQueryResult = NonNullable<Awaited<ReturnType<typeof listGuides>>>
+export type ListGuidesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all guides
+ */
+
+export function useListGuides<TData = Awaited<ReturnType<typeof listGuides>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGuidesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateGuideUrl = () => {
+
+
+
+
+  return `/api/guides`
+}
+
+/**
+ * @summary Create a guide
+ */
+export const createGuide = async (guideInput: GuideInput, options?: RequestInit): Promise<Guide> => {
+
+  return customFetch<Guide>(getCreateGuideUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(guideInput)
+  }
+);}
+
+
+
+
+export const getCreateGuideMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGuide>>, TError,{data: BodyType<GuideInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createGuide>>, TError,{data: BodyType<GuideInput>}, TContext> => {
+
+const mutationKey = ['createGuide'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createGuide>>, {data: BodyType<GuideInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createGuide(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateGuideMutationResult = NonNullable<Awaited<ReturnType<typeof createGuide>>>
+    export type CreateGuideMutationBody = BodyType<GuideInput>
+    export type CreateGuideMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a guide
+ */
+export const useCreateGuide = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createGuide>>, TError,{data: BodyType<GuideInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createGuide>>,
+        TError,
+        {data: BodyType<GuideInput>},
+        TContext
+      > => {
+      return useMutation(getCreateGuideMutationOptions(options));
+    }
+
+export const getListPublishedGuidesUrl = () => {
+
+
+
+
+  return `/api/guides/published`
+}
+
+/**
+ * @summary List published guides
+ */
+export const listPublishedGuides = async ( options?: RequestInit): Promise<Guide[]> => {
+
+  return customFetch<Guide[]>(getListPublishedGuidesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublishedGuidesQueryKey = () => {
+    return [
+    `/api/guides/published`
+    ] as const;
+    }
+
+
+export const getListPublishedGuidesQueryOptions = <TData = Awaited<ReturnType<typeof listPublishedGuides>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublishedGuidesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublishedGuides>>> = ({ signal }) => listPublishedGuides({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublishedGuides>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublishedGuidesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublishedGuides>>>
+export type ListPublishedGuidesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published guides
+ */
+
+export function useListPublishedGuides<TData = Awaited<ReturnType<typeof listPublishedGuides>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedGuides>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublishedGuidesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetGuideBySlugUrl = (slug: string,) => {
+
+
+
+
+  return `/api/guides/slug/${slug}`
+}
+
+/**
+ * @summary Get a guide by slug
+ */
+export const getGuideBySlug = async (slug: string, options?: RequestInit): Promise<Guide> => {
+
+  return customFetch<Guide>(getGetGuideBySlugUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuideBySlugQueryKey = (slug: string,) => {
+    return [
+    `/api/guides/slug/${slug}`
+    ] as const;
+    }
+
+
+export const getGetGuideBySlugQueryOptions = <TData = Awaited<ReturnType<typeof getGuideBySlug>>, TError = ErrorType<ErrorResponse>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuideBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuideBySlugQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuideBySlug>>> = ({ signal }) => getGuideBySlug(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuideBySlug>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuideBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof getGuideBySlug>>>
+export type GetGuideBySlugQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a guide by slug
+ */
+
+export function useGetGuideBySlug<TData = Awaited<ReturnType<typeof getGuideBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuideBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuideBySlugQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetGuideUrl = (id: number,) => {
+
+
+
+
+  return `/api/guides/${id}`
+}
+
+/**
+ * @summary Get a guide by id
+ */
+export const getGuide = async (id: number, options?: RequestInit): Promise<Guide> => {
+
+  return customFetch<Guide>(getGetGuideUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuideQueryKey = (id: number,) => {
+    return [
+    `/api/guides/${id}`
+    ] as const;
+    }
+
+
+export const getGetGuideQueryOptions = <TData = Awaited<ReturnType<typeof getGuide>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuide>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuideQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuide>>> = ({ signal }) => getGuide(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuide>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuideQueryResult = NonNullable<Awaited<ReturnType<typeof getGuide>>>
+export type GetGuideQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a guide by id
+ */
+
+export function useGetGuide<TData = Awaited<ReturnType<typeof getGuide>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuide>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuideQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateGuideUrl = (id: number,) => {
+
+
+
+
+  return `/api/guides/${id}`
+}
+
+/**
+ * @summary Update a guide
+ */
+export const updateGuide = async (id: number,
+    guideUpdate: GuideUpdate, options?: RequestInit): Promise<Guide> => {
+
+  return customFetch<Guide>(getUpdateGuideUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(guideUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateGuideMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGuide>>, TError,{id: number;data: BodyType<GuideUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateGuide>>, TError,{id: number;data: BodyType<GuideUpdate>}, TContext> => {
+
+const mutationKey = ['updateGuide'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateGuide>>, {id: number;data: BodyType<GuideUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateGuide(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateGuideMutationResult = NonNullable<Awaited<ReturnType<typeof updateGuide>>>
+    export type UpdateGuideMutationBody = BodyType<GuideUpdate>
+    export type UpdateGuideMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a guide
+ */
+export const useUpdateGuide = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateGuide>>, TError,{id: number;data: BodyType<GuideUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateGuide>>,
+        TError,
+        {id: number;data: BodyType<GuideUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateGuideMutationOptions(options));
+    }
+
+export const getDeleteGuideUrl = (id: number,) => {
+
+
+
+
+  return `/api/guides/${id}`
+}
+
+/**
+ * @summary Delete a guide
+ */
+export const deleteGuide = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteGuideUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteGuideMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGuide>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteGuide>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteGuide'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteGuide>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteGuide(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteGuideMutationResult = NonNullable<Awaited<ReturnType<typeof deleteGuide>>>
+
+    export type DeleteGuideMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a guide
+ */
+export const useDeleteGuide = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteGuide>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteGuide>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteGuideMutationOptions(options));
+    }
+
+export const getListHospitalsForGuideUrl = (id: number,) => {
+
+
+
+
+  return `/api/guides/${id}/hospitals`
+}
+
+/**
+ * @summary List hospitals associated with a guide
+ */
+export const listHospitalsForGuide = async (id: number, options?: RequestInit): Promise<Hospital[]> => {
+
+  return customFetch<Hospital[]>(getListHospitalsForGuideUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHospitalsForGuideQueryKey = (id: number,) => {
+    return [
+    `/api/guides/${id}/hospitals`
+    ] as const;
+    }
+
+
+export const getListHospitalsForGuideQueryOptions = <TData = Awaited<ReturnType<typeof listHospitalsForGuide>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHospitalsForGuide>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHospitalsForGuideQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHospitalsForGuide>>> = ({ signal }) => listHospitalsForGuide(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHospitalsForGuide>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHospitalsForGuideQueryResult = NonNullable<Awaited<ReturnType<typeof listHospitalsForGuide>>>
+export type ListHospitalsForGuideQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List hospitals associated with a guide
+ */
+
+export function useListHospitalsForGuide<TData = Awaited<ReturnType<typeof listHospitalsForGuide>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHospitalsForGuide>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHospitalsForGuideQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetHospitalsForGuideUrl = (id: number,) => {
+
+
+
+
+  return `/api/guides/${id}/hospitals`
+}
+
+/**
+ * @summary Replace the set of hospitals a guide is associated with
+ */
+export const setHospitalsForGuide = async (id: number,
+    guideHospitalIds: GuideHospitalIds, options?: RequestInit): Promise<Hospital[]> => {
+
+  return customFetch<Hospital[]>(getSetHospitalsForGuideUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(guideHospitalIds)
+  }
+);}
+
+
+
+
+export const getSetHospitalsForGuideMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setHospitalsForGuide>>, TError,{id: number;data: BodyType<GuideHospitalIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setHospitalsForGuide>>, TError,{id: number;data: BodyType<GuideHospitalIds>}, TContext> => {
+
+const mutationKey = ['setHospitalsForGuide'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setHospitalsForGuide>>, {id: number;data: BodyType<GuideHospitalIds>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setHospitalsForGuide(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetHospitalsForGuideMutationResult = NonNullable<Awaited<ReturnType<typeof setHospitalsForGuide>>>
+    export type SetHospitalsForGuideMutationBody = BodyType<GuideHospitalIds>
+    export type SetHospitalsForGuideMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Replace the set of hospitals a guide is associated with
+ */
+export const useSetHospitalsForGuide = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setHospitalsForGuide>>, TError,{id: number;data: BodyType<GuideHospitalIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setHospitalsForGuide>>,
+        TError,
+        {id: number;data: BodyType<GuideHospitalIds>},
+        TContext
+      > => {
+      return useMutation(getSetHospitalsForGuideMutationOptions(options));
     }
 
