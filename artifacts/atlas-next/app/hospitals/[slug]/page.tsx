@@ -13,6 +13,7 @@ import { GuideCard } from "@/components/guide-card";
 import { getHospitalBySlug } from "@/lib/hospitals";
 import { listPublishedGuidesForHospital } from "@/lib/guides";
 import { listPublishedDepartmentsForHospital } from "@/lib/departments";
+import { listPublishedFacilitiesForHospital } from "@/lib/facilities";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -39,10 +40,13 @@ import {
 // below when the hospital has no published guides). Capability-004
 // connected the "Departments" section to real published Department data
 // for this hospital via lib/departments.ts (falls back to the placeholder
-// cards below when the hospital has no linked departments). Everything
-// else below the header — doctors, OPD info, facilities, FAQs, related
-// hospitals — remains placeholder content by design; those entities don't
-// exist yet (see the summary of future integration points).
+// cards below when the hospital has no linked departments). Capability-005
+// connected the "Facilities" section to real published Facility data for
+// this hospital via lib/facilities.ts (falls back to the placeholder icon
+// grid below when the hospital has no linked facilities). Everything else
+// below the header — doctors, OPD info, FAQs, related hospitals — remains
+// placeholder content by design; those entities don't exist yet (see the
+// summary of future integration points).
 type HospitalPageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -92,7 +96,9 @@ const opdInfo = [
   { title: "Appointment Method", subtitle: "Placeholder — not yet sourced from this hospital." },
 ] as const;
 
-const facilities = [
+// Placeholder facilities, shown only when this hospital has no real linked
+// facilities yet (see lib/facilities.ts:listPublishedFacilitiesForHospital).
+const placeholderFacilities = [
   { label: "Pharmacy", icon: <PillIcon className="size-5" /> },
   { label: "Laboratory", icon: <FlaskIcon className="size-5" /> },
   { label: "Blood Bank", icon: <DropletIcon className="size-5" /> },
@@ -168,6 +174,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
 
   const hospitalGuides = await listPublishedGuidesForHospital(hospital.id);
   const hospitalDepartments = await listPublishedDepartmentsForHospital(hospital.id);
+  const hospitalFacilities = await listPublishedFacilitiesForHospital(hospital.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -302,9 +309,15 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
             Facilities
           </h2>
           <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
-            {facilities.map((facility) => (
-              <FacilityCard key={facility.label} icon={facility.icon} label={facility.label} />
-            ))}
+            {hospitalFacilities.length > 0
+              ? hospitalFacilities.map((facility) => (
+                  <Link key={facility.id} href={`/facilities/${facility.slug}`} className="block">
+                    <FacilityCard icon={<HospitalIcon className="size-5" />} label={facility.name} />
+                  </Link>
+                ))
+              : placeholderFacilities.map((facility) => (
+                  <FacilityCard key={facility.label} icon={facility.icon} label={facility.label} />
+                ))}
           </div>
         </section>
       </Container>

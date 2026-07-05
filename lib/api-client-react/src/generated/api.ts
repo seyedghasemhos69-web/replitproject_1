@@ -25,6 +25,10 @@ import type {
   DepartmentInput,
   DepartmentUpdate,
   ErrorResponse,
+  Facility,
+  FacilityHospitalIds,
+  FacilityInput,
+  FacilityUpdate,
   Guide,
   GuideHospitalIds,
   GuideInput,
@@ -2068,5 +2072,749 @@ export const useSetHospitalsForDepartment = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSetHospitalsForDepartmentMutationOptions(options));
+    }
+
+export const getListFacilitiesForHospitalUrl = (id: number,) => {
+
+
+
+
+  return `/api/hospitals/${id}/facilities`
+}
+
+/**
+ * @summary List published facilities associated with a hospital
+ */
+export const listFacilitiesForHospital = async (id: number, options?: RequestInit): Promise<Facility[]> => {
+
+  return customFetch<Facility[]>(getListFacilitiesForHospitalUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFacilitiesForHospitalQueryKey = (id: number,) => {
+    return [
+    `/api/hospitals/${id}/facilities`
+    ] as const;
+    }
+
+
+export const getListFacilitiesForHospitalQueryOptions = <TData = Awaited<ReturnType<typeof listFacilitiesForHospital>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listFacilitiesForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFacilitiesForHospitalQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFacilitiesForHospital>>> = ({ signal }) => listFacilitiesForHospital(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFacilitiesForHospital>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListFacilitiesForHospitalQueryResult = NonNullable<Awaited<ReturnType<typeof listFacilitiesForHospital>>>
+export type ListFacilitiesForHospitalQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published facilities associated with a hospital
+ */
+
+export function useListFacilitiesForHospital<TData = Awaited<ReturnType<typeof listFacilitiesForHospital>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listFacilitiesForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListFacilitiesForHospitalQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListFacilitiesUrl = () => {
+
+
+
+
+  return `/api/facilities`
+}
+
+/**
+ * @summary List all facilities
+ */
+export const listFacilities = async ( options?: RequestInit): Promise<Facility[]> => {
+
+  return customFetch<Facility[]>(getListFacilitiesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListFacilitiesQueryKey = () => {
+    return [
+    `/api/facilities`
+    ] as const;
+    }
+
+
+export const getListFacilitiesQueryOptions = <TData = Awaited<ReturnType<typeof listFacilities>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listFacilities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListFacilitiesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listFacilities>>> = ({ signal }) => listFacilities({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listFacilities>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListFacilitiesQueryResult = NonNullable<Awaited<ReturnType<typeof listFacilities>>>
+export type ListFacilitiesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all facilities
+ */
+
+export function useListFacilities<TData = Awaited<ReturnType<typeof listFacilities>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listFacilities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListFacilitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateFacilityUrl = () => {
+
+
+
+
+  return `/api/facilities`
+}
+
+/**
+ * @summary Create a facility
+ */
+export const createFacility = async (facilityInput: FacilityInput, options?: RequestInit): Promise<Facility> => {
+
+  return customFetch<Facility>(getCreateFacilityUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(facilityInput)
+  }
+);}
+
+
+
+
+export const getCreateFacilityMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFacility>>, TError,{data: BodyType<FacilityInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createFacility>>, TError,{data: BodyType<FacilityInput>}, TContext> => {
+
+const mutationKey = ['createFacility'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createFacility>>, {data: BodyType<FacilityInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createFacility(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateFacilityMutationResult = NonNullable<Awaited<ReturnType<typeof createFacility>>>
+    export type CreateFacilityMutationBody = BodyType<FacilityInput>
+    export type CreateFacilityMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a facility
+ */
+export const useCreateFacility = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createFacility>>, TError,{data: BodyType<FacilityInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createFacility>>,
+        TError,
+        {data: BodyType<FacilityInput>},
+        TContext
+      > => {
+      return useMutation(getCreateFacilityMutationOptions(options));
+    }
+
+export const getListPublishedFacilitiesUrl = () => {
+
+
+
+
+  return `/api/facilities/published`
+}
+
+/**
+ * @summary List published facilities
+ */
+export const listPublishedFacilities = async ( options?: RequestInit): Promise<Facility[]> => {
+
+  return customFetch<Facility[]>(getListPublishedFacilitiesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublishedFacilitiesQueryKey = () => {
+    return [
+    `/api/facilities/published`
+    ] as const;
+    }
+
+
+export const getListPublishedFacilitiesQueryOptions = <TData = Awaited<ReturnType<typeof listPublishedFacilities>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedFacilities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublishedFacilitiesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublishedFacilities>>> = ({ signal }) => listPublishedFacilities({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublishedFacilities>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublishedFacilitiesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublishedFacilities>>>
+export type ListPublishedFacilitiesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published facilities
+ */
+
+export function useListPublishedFacilities<TData = Awaited<ReturnType<typeof listPublishedFacilities>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedFacilities>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublishedFacilitiesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFacilityBySlugUrl = (slug: string,) => {
+
+
+
+
+  return `/api/facilities/slug/${slug}`
+}
+
+/**
+ * @summary Get a facility by slug
+ */
+export const getFacilityBySlug = async (slug: string, options?: RequestInit): Promise<Facility> => {
+
+  return customFetch<Facility>(getGetFacilityBySlugUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFacilityBySlugQueryKey = (slug: string,) => {
+    return [
+    `/api/facilities/slug/${slug}`
+    ] as const;
+    }
+
+
+export const getGetFacilityBySlugQueryOptions = <TData = Awaited<ReturnType<typeof getFacilityBySlug>>, TError = ErrorType<ErrorResponse>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFacilityBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFacilityBySlugQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFacilityBySlug>>> = ({ signal }) => getFacilityBySlug(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFacilityBySlug>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFacilityBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof getFacilityBySlug>>>
+export type GetFacilityBySlugQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a facility by slug
+ */
+
+export function useGetFacilityBySlug<TData = Awaited<ReturnType<typeof getFacilityBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFacilityBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFacilityBySlugQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetFacilityUrl = (id: number,) => {
+
+
+
+
+  return `/api/facilities/${id}`
+}
+
+/**
+ * @summary Get a facility by id
+ */
+export const getFacility = async (id: number, options?: RequestInit): Promise<Facility> => {
+
+  return customFetch<Facility>(getGetFacilityUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetFacilityQueryKey = (id: number,) => {
+    return [
+    `/api/facilities/${id}`
+    ] as const;
+    }
+
+
+export const getGetFacilityQueryOptions = <TData = Awaited<ReturnType<typeof getFacility>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFacility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetFacilityQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getFacility>>> = ({ signal }) => getFacility(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getFacility>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetFacilityQueryResult = NonNullable<Awaited<ReturnType<typeof getFacility>>>
+export type GetFacilityQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a facility by id
+ */
+
+export function useGetFacility<TData = Awaited<ReturnType<typeof getFacility>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getFacility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetFacilityQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateFacilityUrl = (id: number,) => {
+
+
+
+
+  return `/api/facilities/${id}`
+}
+
+/**
+ * @summary Update a facility
+ */
+export const updateFacility = async (id: number,
+    facilityUpdate: FacilityUpdate, options?: RequestInit): Promise<Facility> => {
+
+  return customFetch<Facility>(getUpdateFacilityUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(facilityUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateFacilityMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFacility>>, TError,{id: number;data: BodyType<FacilityUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateFacility>>, TError,{id: number;data: BodyType<FacilityUpdate>}, TContext> => {
+
+const mutationKey = ['updateFacility'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateFacility>>, {id: number;data: BodyType<FacilityUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateFacility(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateFacilityMutationResult = NonNullable<Awaited<ReturnType<typeof updateFacility>>>
+    export type UpdateFacilityMutationBody = BodyType<FacilityUpdate>
+    export type UpdateFacilityMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a facility
+ */
+export const useUpdateFacility = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateFacility>>, TError,{id: number;data: BodyType<FacilityUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateFacility>>,
+        TError,
+        {id: number;data: BodyType<FacilityUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateFacilityMutationOptions(options));
+    }
+
+export const getDeleteFacilityUrl = (id: number,) => {
+
+
+
+
+  return `/api/facilities/${id}`
+}
+
+/**
+ * @summary Delete a facility
+ */
+export const deleteFacility = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteFacilityUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteFacilityMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFacility>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteFacility>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteFacility'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteFacility>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteFacility(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteFacilityMutationResult = NonNullable<Awaited<ReturnType<typeof deleteFacility>>>
+
+    export type DeleteFacilityMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a facility
+ */
+export const useDeleteFacility = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteFacility>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteFacility>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteFacilityMutationOptions(options));
+    }
+
+export const getListHospitalsForFacilityUrl = (id: number,) => {
+
+
+
+
+  return `/api/facilities/${id}/hospitals`
+}
+
+/**
+ * @summary List hospitals associated with a facility
+ */
+export const listHospitalsForFacility = async (id: number, options?: RequestInit): Promise<Hospital[]> => {
+
+  return customFetch<Hospital[]>(getListHospitalsForFacilityUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListHospitalsForFacilityQueryKey = (id: number,) => {
+    return [
+    `/api/facilities/${id}/hospitals`
+    ] as const;
+    }
+
+
+export const getListHospitalsForFacilityQueryOptions = <TData = Awaited<ReturnType<typeof listHospitalsForFacility>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHospitalsForFacility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListHospitalsForFacilityQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listHospitalsForFacility>>> = ({ signal }) => listHospitalsForFacility(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listHospitalsForFacility>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListHospitalsForFacilityQueryResult = NonNullable<Awaited<ReturnType<typeof listHospitalsForFacility>>>
+export type ListHospitalsForFacilityQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List hospitals associated with a facility
+ */
+
+export function useListHospitalsForFacility<TData = Awaited<ReturnType<typeof listHospitalsForFacility>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listHospitalsForFacility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListHospitalsForFacilityQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetHospitalsForFacilityUrl = (id: number,) => {
+
+
+
+
+  return `/api/facilities/${id}/hospitals`
+}
+
+/**
+ * @summary Replace the set of hospitals a facility is associated with
+ */
+export const setHospitalsForFacility = async (id: number,
+    facilityHospitalIds: FacilityHospitalIds, options?: RequestInit): Promise<Hospital[]> => {
+
+  return customFetch<Hospital[]>(getSetHospitalsForFacilityUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(facilityHospitalIds)
+  }
+);}
+
+
+
+
+export const getSetHospitalsForFacilityMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setHospitalsForFacility>>, TError,{id: number;data: BodyType<FacilityHospitalIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setHospitalsForFacility>>, TError,{id: number;data: BodyType<FacilityHospitalIds>}, TContext> => {
+
+const mutationKey = ['setHospitalsForFacility'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setHospitalsForFacility>>, {id: number;data: BodyType<FacilityHospitalIds>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setHospitalsForFacility(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetHospitalsForFacilityMutationResult = NonNullable<Awaited<ReturnType<typeof setHospitalsForFacility>>>
+    export type SetHospitalsForFacilityMutationBody = BodyType<FacilityHospitalIds>
+    export type SetHospitalsForFacilityMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Replace the set of hospitals a facility is associated with
+ */
+export const useSetHospitalsForFacility = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setHospitalsForFacility>>, TError,{id: number;data: BodyType<FacilityHospitalIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setHospitalsForFacility>>,
+        TError,
+        {id: number;data: BodyType<FacilityHospitalIds>},
+        TContext
+      > => {
+      return useMutation(getSetHospitalsForFacilityMutationOptions(options));
     }
 

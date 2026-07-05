@@ -38,3 +38,14 @@ how it reaches sibling artifacts.
 `curl localhost:80/<route>` silently hits `atlas-web`'s catch-all instead of
 `atlas-next` and returns its `index.html` — always test atlas-next routes as
 `localhost:80/atlas-next/<route>`.
+
+**Established as a repeatable template:** Departments, then Facilities,
+both followed this exact layering (schema → OpenAPI → generated
+validators → repository → routes → `lib/<entity>.ts` server-side fetch
+wrapper → public `[slug]` page + error/not-found → admin CRUD page →
+homepage "Popular X" section → hospital-profile section with
+placeholder-fallback → search-page section). When adding a new
+reusable-entity capability (e.g. a future Procedure/Service entity), copy
+this template file-for-file rather than re-deriving the shape — the only
+per-entity differences are field names and which fields participate in
+search matching.

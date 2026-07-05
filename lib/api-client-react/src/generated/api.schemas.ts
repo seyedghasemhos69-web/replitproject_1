@@ -236,3 +236,80 @@ export interface DepartmentHospitalIds {
   hospitalIds: number[];
 }
 
+export type FacilityStatus = typeof FacilityStatus[keyof typeof FacilityStatus];
+
+
+export const FacilityStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface Facility {
+  id: number;
+  slug: string;
+  name: string;
+  category: string;
+  summary: string;
+  overview: string;
+  patientInformation: string;
+  status: FacilityStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface FacilityInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  category: string;
+  /** @minLength 1 */
+  summary: string;
+  /** @minLength 1 */
+  overview: string;
+  /** @minLength 1 */
+  patientInformation: string;
+  status?: FacilityStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface FacilityUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @minLength 1 */
+  category?: string;
+  /** @minLength 1 */
+  summary?: string;
+  /** @minLength 1 */
+  overview?: string;
+  /** @minLength 1 */
+  patientInformation?: string;
+  status?: FacilityStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+/**
+ * Replaces the full set of hospitals a facility is associated with.
+ */
+export interface FacilityHospitalIds {
+  hospitalIds: number[];
+}
+

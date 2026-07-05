@@ -11,12 +11,15 @@ import {
   ListPublishedGuidesForHospitalResponse,
   ListDepartmentsForHospitalParams,
   ListDepartmentsForHospitalResponse,
+  ListFacilitiesForHospitalParams,
+  ListFacilitiesForHospitalResponse,
   UpdateHospitalParams,
   UpdateHospitalResponse,
 } from "@workspace/api-zod";
 import { HospitalRepository } from "../../repositories/hospital.repository";
 import { GuideRepository } from "../../repositories/guide.repository";
 import { DepartmentRepository } from "../../repositories/department.repository";
+import { FacilityRepository } from "../../repositories/facility.repository";
 import { HospitalCreateSchema, HospitalUpdateSchema } from "../../validators/hospital";
 import { generateUniqueSlug } from "../../lib/slugify";
 
@@ -94,6 +97,25 @@ router.get("/hospitals/:id/departments", async (req, res): Promise<void> => {
     publishedOnly: true,
   });
   res.json(ListDepartmentsForHospitalResponse.parse(departments));
+});
+
+router.get("/hospitals/:id/facilities", async (req, res): Promise<void> => {
+  const params = ListFacilitiesForHospitalParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.findById(params.data.id);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  const facilities = await FacilityRepository.listByHospital(params.data.id, {
+    publishedOnly: true,
+  });
+  res.json(ListFacilitiesForHospitalResponse.parse(facilities));
 });
 
 router.get("/hospitals/:id", async (req, res): Promise<void> => {

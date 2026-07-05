@@ -21,8 +21,13 @@ export * from "./guides";
 export * from "./hospital-guides";
 export * from "./departments";
 export * from "./hospital-departments";
+export * from "./facilities";
+export * from "./hospital-facilities";
 
-// TODO(Capability-005+): doctors and OPD schedules will be separate tables
+// TODO(Capability-006+): doctors and OPD schedules will be separate tables
 // here, each referencing hospitalsTable.id (and, for doctors, likely
 // departmentsTable.id) via a foreign key. Do not fold them into the
-// hospitals or departments tables.
+// hospitals or departments tables. A future canonical Procedure/Service
+// entity (MRI, CT Scan, Dialysis, etc.) should follow the same
+// entity+join-table pattern as facilities/departments, not be folded into
+// the Facility entity.

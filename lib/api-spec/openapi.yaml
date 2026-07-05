@@ -16,6 +16,8 @@ tags:
     description: Guide management operations
   - name: departments
     description: Department management operations
+  - name: facilities
+    description: Facility management operations
 paths:
   /healthz:
     get:
@@ -641,6 +643,242 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/{id}/facilities:
+    get:
+      operationId: listFacilitiesForHospital
+      tags: [hospitals, facilities]
+      summary: List published facilities associated with a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published facilities for this hospital
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Facility"
+  /facilities:
+    get:
+      operationId: listFacilities
+      tags: [facilities]
+      summary: List all facilities
+      responses:
+        "200":
+          description: List of facilities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Facility"
+    post:
+      operationId: createFacility
+      tags: [facilities]
+      summary: Create a facility
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacilityInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /facilities/published:
+    get:
+      operationId: listPublishedFacilities
+      tags: [facilities]
+      summary: List published facilities
+      responses:
+        "200":
+          description: Published facilities
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Facility"
+  /facilities/slug/{slug}:
+    get:
+      operationId: getFacilityBySlug
+      tags: [facilities]
+      summary: Get a facility by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Facility found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "404":
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /facilities/{id}:
+    get:
+      operationId: getFacility
+      tags: [facilities]
+      summary: Get a facility by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Facility found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "404":
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateFacility
+      tags: [facilities]
+      summary: Update a facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacilityUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Facility"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteFacility
+      tags: [facilities]
+      summary: Delete a facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /facilities/{id}/hospitals:
+    get:
+      operationId: listHospitalsForFacility
+      tags: [facilities, hospitals]
+      summary: List hospitals associated with a facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hospitals associated with this facility
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+        "404":
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setHospitalsForFacility
+      tags: [facilities, hospitals]
+      summary: Replace the set of hospitals a facility is associated with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacilityHospitalIds"
+      responses:
+        "200":
+          description: Updated hospital associations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Facility not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -1037,6 +1275,140 @@ components:
     DepartmentHospitalIds:
       type: object
       description: Replaces the full set of hospitals a department is associated with.
+      required:
+        - hospitalIds
+      properties:
+        hospitalIds:
+          type: array
+          items:
+            type: integer
+    # Facility Management (Capability-005).
+    #
+    # Canonical, reusable hospital capabilities (Emergency, Blood Bank,
+    # Pharmacy, Laboratory, ICU, Parking, Cafeteria, Wheelchair
+    # Accessibility, etc.) — NOT diagnostic/therapeutic procedures (MRI, CT
+    # Scan, Ultrasound, Dialysis, Endoscopy), which belong to a future,
+    # separate Procedure/Service entity. A Facility carries no
+    # hospital-specific content; the many-to-many relationship to hospitals
+    # is managed separately via /facilities/{id}/hospitals so a single
+    # facility can be referenced from many hospital pages without
+    # duplication.
+    FacilityStatus:
+      type: string
+      enum: [draft, published]
+    Facility:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - category
+        - summary
+        - overview
+        - patientInformation
+        - status
+        - verified
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        summary:
+          type: string
+        overview:
+          type: string
+        patientInformation:
+          type: string
+        status:
+          $ref: "#/components/schemas/FacilityStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    FacilityInput:
+      type: object
+      required:
+        - name
+        - category
+        - summary
+        - overview
+        - patientInformation
+      properties:
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        overview:
+          type: string
+          minLength: 1
+        patientInformation:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/FacilityStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    FacilityUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        category:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        overview:
+          type: string
+          minLength: 1
+        patientInformation:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/FacilityStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    FacilityHospitalIds:
+      type: object
+      description: Replaces the full set of hospitals a facility is associated with.
       required:
         - hospitalIds
       properties:

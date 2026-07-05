@@ -744,3 +744,277 @@ export const SetHospitalsForDepartmentResponseItem = zod.object({
 export const SetHospitalsForDepartmentResponse = zod.array(SetHospitalsForDepartmentResponseItem)
 
 
+/**
+ * @summary List published facilities associated with a hospital
+ */
+export const ListFacilitiesForHospitalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListFacilitiesForHospitalResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListFacilitiesForHospitalResponse = zod.array(ListFacilitiesForHospitalResponseItem)
+
+
+/**
+ * @summary List all facilities
+ */
+export const ListFacilitiesResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListFacilitiesResponse = zod.array(ListFacilitiesResponseItem)
+
+
+/**
+ * @summary Create a facility
+ */
+
+
+
+
+
+
+
+export const CreateFacilityBody = zod.object({
+  "name": zod.string().min(1),
+  "category": zod.string().min(1),
+  "summary": zod.string().min(1),
+  "overview": zod.string().min(1),
+  "patientInformation": zod.string().min(1),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const CreateFacilityResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List published facilities
+ */
+export const ListPublishedFacilitiesResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPublishedFacilitiesResponse = zod.array(ListPublishedFacilitiesResponseItem)
+
+
+/**
+ * @summary Get a facility by slug
+ */
+export const GetFacilityBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetFacilityBySlugResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a facility by id
+ */
+export const GetFacilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetFacilityResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a facility
+ */
+export const UpdateFacilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+
+
+export const UpdateFacilityBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "category": zod.string().min(1).optional(),
+  "summary": zod.string().min(1).optional(),
+  "overview": zod.string().min(1).optional(),
+  "patientInformation": zod.string().min(1).optional(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const UpdateFacilityResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "patientInformation": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a facility
+ */
+export const DeleteFacilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteFacilityResponse = zod.void()
+
+
+/**
+ * @summary List hospitals associated with a facility
+ */
+export const ListHospitalsForFacilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListHospitalsForFacilityResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "hospitalType": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "country": zod.string(),
+  "address": zod.string(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "emergencyAvailable": zod.boolean(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListHospitalsForFacilityResponse = zod.array(ListHospitalsForFacilityResponseItem)
+
+
+/**
+ * @summary Replace the set of hospitals a facility is associated with
+ */
+export const SetHospitalsForFacilityParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SetHospitalsForFacilityBody = zod.object({
+  "hospitalIds": zod.array(zod.number())
+}).describe('Replaces the full set of hospitals a facility is associated with.')
+
+export const SetHospitalsForFacilityResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "hospitalType": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "country": zod.string(),
+  "address": zod.string(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "emergencyAvailable": zod.boolean(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const SetHospitalsForFacilityResponse = zod.array(SetHospitalsForFacilityResponseItem)
+
+

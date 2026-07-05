@@ -7,6 +7,7 @@ import { EmptySearchState } from "@/components/empty-search-state";
 import { listHospitals } from "@/lib/hospitals";
 import { listPublishedGuides } from "@/lib/guides";
 import { listPublishedDepartments } from "@/lib/departments";
+import { listPublishedFacilities } from "@/lib/facilities";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -24,8 +25,10 @@ import {
 // ranking/relevance scoring exists yet. Capability-004 replaced the
 // Departments section with real published Department data (see
 // lib/departments.ts), matched the same way on name/summary/whatItTreats.
-// OPD and Doctors intentionally remain hardcoded placeholder data — no
-// real entities exist for them yet.
+// Capability-005 replaced the Facilities section with real published
+// Facility data (see lib/facilities.ts), matched the same way on
+// name/summary/category. OPD and Doctors intentionally remain hardcoded
+// placeholder data — no real entities exist for them yet.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -78,6 +81,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       department.name.toLowerCase().includes(normalizedQuery) ||
       department.summary.toLowerCase().includes(normalizedQuery) ||
       department.whatItTreats.toLowerCase().includes(normalizedQuery),
+  );
+
+  const facilities = hasQuery ? await listPublishedFacilities() : [];
+  const matchedFacilities = facilities.filter(
+    (facility) =>
+      facility.name.toLowerCase().includes(normalizedQuery) ||
+      facility.summary.toLowerCase().includes(normalizedQuery) ||
+      facility.category.toLowerCase().includes(normalizedQuery),
   );
 
   return (
@@ -192,6 +203,25 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     subtitle={guide.summary}
                     meta={[guide.category]}
                     actions={[{ label: "View Guide", href: `/guides/${guide.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
+
+            {matchedFacilities.length > 0 && (
+              <SearchResultSection
+                id="search-facilities-heading"
+                title="Facilities"
+                description="Hospital facilities related to your search."
+              >
+                {matchedFacilities.map((facility) => (
+                  <SearchResultCard
+                    key={facility.id}
+                    icon={<MapPinIcon className="size-5" />}
+                    title={facility.name}
+                    subtitle={facility.summary}
+                    meta={[facility.category]}
+                    actions={[{ label: "View Facility", href: `/facilities/${facility.slug}` }]}
                   />
                 ))}
               </SearchResultSection>
