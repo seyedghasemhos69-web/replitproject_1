@@ -1,3 +1,4 @@
 - [ESLint react-hooks config in this workspace](eslint-react-hooks-config.md) — full `recommended` preset is too strict for vendored scaffold code; curated subset used instead.
 - [eslint-config-next breaks root ESLint 10](nextjs-eslint-config-next-incompatibility.md) — drop Next.js's generated eslint.config.mjs, rely on shared root config, ignore `.next/**`.
 - [Hospital Management backend foundation](hospital-management-backend.md) — entity/validator/repository layering pattern, and how atlas-next calls the sibling API server via `/api`.
+- [Empty DB / stale canvas iframes look like bugs](db-seeding-and-stale-canvas-iframes.md) — check `curl /api/<entity>` for empty tables and ask for an iframe refresh before deep debugging.
