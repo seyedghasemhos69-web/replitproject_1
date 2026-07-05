@@ -313,3 +313,106 @@ export interface FacilityHospitalIds {
   hospitalIds: number[];
 }
 
+export type KnowledgeType = typeof KnowledgeType[keyof typeof KnowledgeType];
+
+
+export const KnowledgeType = {
+  LABORATORY_TEST: 'LABORATORY_TEST',
+  IMAGING: 'IMAGING',
+  DIAGNOSTIC_PROCEDURE: 'DIAGNOSTIC_PROCEDURE',
+  SCREENING: 'SCREENING',
+  MEASUREMENT: 'MEASUREMENT',
+} as const;
+
+export type MedicalKnowledgeStatus = typeof MedicalKnowledgeStatus[keyof typeof MedicalKnowledgeStatus];
+
+
+export const MedicalKnowledgeStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface MedicalKnowledge {
+  id: number;
+  slug: string;
+  name: string;
+  knowledgeType: KnowledgeType;
+  summary: string;
+  overview: string;
+  purpose: string;
+  preparation: string;
+  howItIsPerformed: string;
+  status: MedicalKnowledgeStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MedicalKnowledgeInput {
+  /** @minLength 1 */
+  name: string;
+  knowledgeType: KnowledgeType;
+  /** @minLength 1 */
+  summary: string;
+  /** @minLength 1 */
+  overview: string;
+  /** @minLength 1 */
+  purpose: string;
+  /** @minLength 1 */
+  preparation: string;
+  /** @minLength 1 */
+  howItIsPerformed: string;
+  status?: MedicalKnowledgeStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface MedicalKnowledgeUpdate {
+  /** @minLength 1 */
+  name?: string;
+  knowledgeType?: KnowledgeType;
+  /** @minLength 1 */
+  summary?: string;
+  /** @minLength 1 */
+  overview?: string;
+  /** @minLength 1 */
+  purpose?: string;
+  /** @minLength 1 */
+  preparation?: string;
+  /** @minLength 1 */
+  howItIsPerformed?: string;
+  status?: MedicalKnowledgeStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+/**
+ * Replaces the full set of departments a medical knowledge entry is associated with.
+ */
+export interface MedicalKnowledgeDepartmentIds {
+  departmentIds: number[];
+}
+
+/**
+ * Replaces the full set of guides a medical knowledge entry is associated with.
+ */
+export interface MedicalKnowledgeGuideIds {
+  guideIds: number[];
+}
+

@@ -36,7 +36,12 @@ import type {
   HealthStatus,
   Hospital,
   HospitalInput,
-  HospitalUpdate
+  HospitalUpdate,
+  MedicalKnowledge,
+  MedicalKnowledgeDepartmentIds,
+  MedicalKnowledgeGuideIds,
+  MedicalKnowledgeInput,
+  MedicalKnowledgeUpdate
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -2816,5 +2821,820 @@ export const useSetHospitalsForFacility = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSetHospitalsForFacilityMutationOptions(options));
+    }
+
+export const getListMedicalKnowledgeUrl = () => {
+
+
+
+
+  return `/api/medical-knowledge`
+}
+
+/**
+ * @summary List all medical knowledge entries
+ */
+export const listMedicalKnowledge = async ( options?: RequestInit): Promise<MedicalKnowledge[]> => {
+
+  return customFetch<MedicalKnowledge[]>(getListMedicalKnowledgeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMedicalKnowledgeQueryKey = () => {
+    return [
+    `/api/medical-knowledge`
+    ] as const;
+    }
+
+
+export const getListMedicalKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof listMedicalKnowledge>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMedicalKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMedicalKnowledgeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMedicalKnowledge>>> = ({ signal }) => listMedicalKnowledge({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMedicalKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMedicalKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof listMedicalKnowledge>>>
+export type ListMedicalKnowledgeQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all medical knowledge entries
+ */
+
+export function useListMedicalKnowledge<TData = Awaited<ReturnType<typeof listMedicalKnowledge>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMedicalKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMedicalKnowledgeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateMedicalKnowledgeUrl = () => {
+
+
+
+
+  return `/api/medical-knowledge`
+}
+
+/**
+ * @summary Create a medical knowledge entry
+ */
+export const createMedicalKnowledge = async (medicalKnowledgeInput: MedicalKnowledgeInput, options?: RequestInit): Promise<MedicalKnowledge> => {
+
+  return customFetch<MedicalKnowledge>(getCreateMedicalKnowledgeUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(medicalKnowledgeInput)
+  }
+);}
+
+
+
+
+export const getCreateMedicalKnowledgeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMedicalKnowledge>>, TError,{data: BodyType<MedicalKnowledgeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createMedicalKnowledge>>, TError,{data: BodyType<MedicalKnowledgeInput>}, TContext> => {
+
+const mutationKey = ['createMedicalKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createMedicalKnowledge>>, {data: BodyType<MedicalKnowledgeInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createMedicalKnowledge(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateMedicalKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof createMedicalKnowledge>>>
+    export type CreateMedicalKnowledgeMutationBody = BodyType<MedicalKnowledgeInput>
+    export type CreateMedicalKnowledgeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a medical knowledge entry
+ */
+export const useCreateMedicalKnowledge = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createMedicalKnowledge>>, TError,{data: BodyType<MedicalKnowledgeInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createMedicalKnowledge>>,
+        TError,
+        {data: BodyType<MedicalKnowledgeInput>},
+        TContext
+      > => {
+      return useMutation(getCreateMedicalKnowledgeMutationOptions(options));
+    }
+
+export const getListPublishedMedicalKnowledgeUrl = () => {
+
+
+
+
+  return `/api/medical-knowledge/published`
+}
+
+/**
+ * @summary List published medical knowledge entries
+ */
+export const listPublishedMedicalKnowledge = async ( options?: RequestInit): Promise<MedicalKnowledge[]> => {
+
+  return customFetch<MedicalKnowledge[]>(getListPublishedMedicalKnowledgeUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublishedMedicalKnowledgeQueryKey = () => {
+    return [
+    `/api/medical-knowledge/published`
+    ] as const;
+    }
+
+
+export const getListPublishedMedicalKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublishedMedicalKnowledgeQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>> = ({ signal }) => listPublishedMedicalKnowledge({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublishedMedicalKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>>
+export type ListPublishedMedicalKnowledgeQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published medical knowledge entries
+ */
+
+export function useListPublishedMedicalKnowledge<TData = Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedMedicalKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublishedMedicalKnowledgeQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMedicalKnowledgeBySlugUrl = (slug: string,) => {
+
+
+
+
+  return `/api/medical-knowledge/slug/${slug}`
+}
+
+/**
+ * @summary Get a medical knowledge entry by slug
+ */
+export const getMedicalKnowledgeBySlug = async (slug: string, options?: RequestInit): Promise<MedicalKnowledge> => {
+
+  return customFetch<MedicalKnowledge>(getGetMedicalKnowledgeBySlugUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMedicalKnowledgeBySlugQueryKey = (slug: string,) => {
+    return [
+    `/api/medical-knowledge/slug/${slug}`
+    ] as const;
+    }
+
+
+export const getGetMedicalKnowledgeBySlugQueryOptions = <TData = Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>, TError = ErrorType<ErrorResponse>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMedicalKnowledgeBySlugQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>> = ({ signal }) => getMedicalKnowledgeBySlug(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMedicalKnowledgeBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>>
+export type GetMedicalKnowledgeBySlugQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a medical knowledge entry by slug
+ */
+
+export function useGetMedicalKnowledgeBySlug<TData = Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMedicalKnowledgeBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMedicalKnowledgeBySlugQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetMedicalKnowledgeByIdUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}`
+}
+
+/**
+ * @summary Get a medical knowledge entry by id
+ */
+export const getMedicalKnowledgeById = async (id: number, options?: RequestInit): Promise<MedicalKnowledge> => {
+
+  return customFetch<MedicalKnowledge>(getGetMedicalKnowledgeByIdUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetMedicalKnowledgeByIdQueryKey = (id: number,) => {
+    return [
+    `/api/medical-knowledge/${id}`
+    ] as const;
+    }
+
+
+export const getGetMedicalKnowledgeByIdQueryOptions = <TData = Awaited<ReturnType<typeof getMedicalKnowledgeById>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMedicalKnowledgeById>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetMedicalKnowledgeByIdQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getMedicalKnowledgeById>>> = ({ signal }) => getMedicalKnowledgeById(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getMedicalKnowledgeById>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetMedicalKnowledgeByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getMedicalKnowledgeById>>>
+export type GetMedicalKnowledgeByIdQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a medical knowledge entry by id
+ */
+
+export function useGetMedicalKnowledgeById<TData = Awaited<ReturnType<typeof getMedicalKnowledgeById>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMedicalKnowledgeById>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetMedicalKnowledgeByIdQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateMedicalKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}`
+}
+
+/**
+ * @summary Update a medical knowledge entry
+ */
+export const updateMedicalKnowledge = async (id: number,
+    medicalKnowledgeUpdate: MedicalKnowledgeUpdate, options?: RequestInit): Promise<MedicalKnowledge> => {
+
+  return customFetch<MedicalKnowledge>(getUpdateMedicalKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(medicalKnowledgeUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateMedicalKnowledgeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMedicalKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateMedicalKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeUpdate>}, TContext> => {
+
+const mutationKey = ['updateMedicalKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateMedicalKnowledge>>, {id: number;data: BodyType<MedicalKnowledgeUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateMedicalKnowledge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateMedicalKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof updateMedicalKnowledge>>>
+    export type UpdateMedicalKnowledgeMutationBody = BodyType<MedicalKnowledgeUpdate>
+    export type UpdateMedicalKnowledgeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a medical knowledge entry
+ */
+export const useUpdateMedicalKnowledge = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMedicalKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateMedicalKnowledge>>,
+        TError,
+        {id: number;data: BodyType<MedicalKnowledgeUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateMedicalKnowledgeMutationOptions(options));
+    }
+
+export const getDeleteMedicalKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}`
+}
+
+/**
+ * @summary Delete a medical knowledge entry
+ */
+export const deleteMedicalKnowledge = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteMedicalKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMedicalKnowledgeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMedicalKnowledge>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMedicalKnowledge>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteMedicalKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMedicalKnowledge>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteMedicalKnowledge(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMedicalKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMedicalKnowledge>>>
+
+    export type DeleteMedicalKnowledgeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a medical knowledge entry
+ */
+export const useDeleteMedicalKnowledge = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMedicalKnowledge>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMedicalKnowledge>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteMedicalKnowledgeMutationOptions(options));
+    }
+
+export const getListDepartmentsForKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}/departments`
+}
+
+/**
+ * @summary List departments associated with a medical knowledge entry
+ */
+export const listDepartmentsForKnowledge = async (id: number, options?: RequestInit): Promise<Department[]> => {
+
+  return customFetch<Department[]>(getListDepartmentsForKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListDepartmentsForKnowledgeQueryKey = (id: number,) => {
+    return [
+    `/api/medical-knowledge/${id}/departments`
+    ] as const;
+    }
+
+
+export const getListDepartmentsForKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof listDepartmentsForKnowledge>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDepartmentsForKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListDepartmentsForKnowledgeQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listDepartmentsForKnowledge>>> = ({ signal }) => listDepartmentsForKnowledge(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listDepartmentsForKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListDepartmentsForKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof listDepartmentsForKnowledge>>>
+export type ListDepartmentsForKnowledgeQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List departments associated with a medical knowledge entry
+ */
+
+export function useListDepartmentsForKnowledge<TData = Awaited<ReturnType<typeof listDepartmentsForKnowledge>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDepartmentsForKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListDepartmentsForKnowledgeQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetDepartmentsForKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}/departments`
+}
+
+/**
+ * @summary Replace the set of departments a medical knowledge entry is associated with
+ */
+export const setDepartmentsForKnowledge = async (id: number,
+    medicalKnowledgeDepartmentIds: MedicalKnowledgeDepartmentIds, options?: RequestInit): Promise<Department[]> => {
+
+  return customFetch<Department[]>(getSetDepartmentsForKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(medicalKnowledgeDepartmentIds)
+  }
+);}
+
+
+
+
+export const getSetDepartmentsForKnowledgeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setDepartmentsForKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeDepartmentIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setDepartmentsForKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeDepartmentIds>}, TContext> => {
+
+const mutationKey = ['setDepartmentsForKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setDepartmentsForKnowledge>>, {id: number;data: BodyType<MedicalKnowledgeDepartmentIds>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setDepartmentsForKnowledge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetDepartmentsForKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof setDepartmentsForKnowledge>>>
+    export type SetDepartmentsForKnowledgeMutationBody = BodyType<MedicalKnowledgeDepartmentIds>
+    export type SetDepartmentsForKnowledgeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Replace the set of departments a medical knowledge entry is associated with
+ */
+export const useSetDepartmentsForKnowledge = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setDepartmentsForKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeDepartmentIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setDepartmentsForKnowledge>>,
+        TError,
+        {id: number;data: BodyType<MedicalKnowledgeDepartmentIds>},
+        TContext
+      > => {
+      return useMutation(getSetDepartmentsForKnowledgeMutationOptions(options));
+    }
+
+export const getListGuidesForKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}/guides`
+}
+
+/**
+ * @summary List guides associated with a medical knowledge entry
+ */
+export const listGuidesForKnowledge = async (id: number, options?: RequestInit): Promise<Guide[]> => {
+
+  return customFetch<Guide[]>(getListGuidesForKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListGuidesForKnowledgeQueryKey = (id: number,) => {
+    return [
+    `/api/medical-knowledge/${id}/guides`
+    ] as const;
+    }
+
+
+export const getListGuidesForKnowledgeQueryOptions = <TData = Awaited<ReturnType<typeof listGuidesForKnowledge>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuidesForKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListGuidesForKnowledgeQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listGuidesForKnowledge>>> = ({ signal }) => listGuidesForKnowledge(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listGuidesForKnowledge>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListGuidesForKnowledgeQueryResult = NonNullable<Awaited<ReturnType<typeof listGuidesForKnowledge>>>
+export type ListGuidesForKnowledgeQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List guides associated with a medical knowledge entry
+ */
+
+export function useListGuidesForKnowledge<TData = Awaited<ReturnType<typeof listGuidesForKnowledge>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listGuidesForKnowledge>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListGuidesForKnowledgeQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetGuidesForKnowledgeUrl = (id: number,) => {
+
+
+
+
+  return `/api/medical-knowledge/${id}/guides`
+}
+
+/**
+ * @summary Replace the set of guides a medical knowledge entry is associated with
+ */
+export const setGuidesForKnowledge = async (id: number,
+    medicalKnowledgeGuideIds: MedicalKnowledgeGuideIds, options?: RequestInit): Promise<Guide[]> => {
+
+  return customFetch<Guide[]>(getSetGuidesForKnowledgeUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(medicalKnowledgeGuideIds)
+  }
+);}
+
+
+
+
+export const getSetGuidesForKnowledgeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setGuidesForKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeGuideIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setGuidesForKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeGuideIds>}, TContext> => {
+
+const mutationKey = ['setGuidesForKnowledge'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setGuidesForKnowledge>>, {id: number;data: BodyType<MedicalKnowledgeGuideIds>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setGuidesForKnowledge(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetGuidesForKnowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof setGuidesForKnowledge>>>
+    export type SetGuidesForKnowledgeMutationBody = BodyType<MedicalKnowledgeGuideIds>
+    export type SetGuidesForKnowledgeMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Replace the set of guides a medical knowledge entry is associated with
+ */
+export const useSetGuidesForKnowledge = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setGuidesForKnowledge>>, TError,{id: number;data: BodyType<MedicalKnowledgeGuideIds>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setGuidesForKnowledge>>,
+        TError,
+        {id: number;data: BodyType<MedicalKnowledgeGuideIds>},
+        TContext
+      > => {
+      return useMutation(getSetGuidesForKnowledgeMutationOptions(options));
     }
 

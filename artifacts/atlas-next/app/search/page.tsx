@@ -8,12 +8,14 @@ import { listHospitals } from "@/lib/hospitals";
 import { listPublishedGuides } from "@/lib/guides";
 import { listPublishedDepartments } from "@/lib/departments";
 import { listPublishedFacilities } from "@/lib/facilities";
+import { listPublishedMedicalKnowledge } from "@/lib/medical-knowledge";
 import {
   HospitalIcon,
   ClipboardIcon,
   MapPinIcon,
   UserIcon,
   BookOpenIcon,
+  FlaskIcon,
 } from "@/components/icons";
 
 // FEATURE-002: Universal Healthcare Search Experience. Server Component.
@@ -27,7 +29,11 @@ import {
 // lib/departments.ts), matched the same way on name/summary/whatItTreats.
 // Capability-005 replaced the Facilities section with real published
 // Facility data (see lib/facilities.ts), matched the same way on
-// name/summary/category. OPD and Doctors intentionally remain hardcoded
+// name/summary/category. Capability-006 added a Medical Knowledge section
+// with real published Medical Knowledge data (see lib/medical-knowledge.ts),
+// matched the same way on name/summary/knowledgeType — this is the ONLY
+// integration point for Medical Knowledge (no Homepage or Hospital-page
+// integration by design). OPD and Doctors intentionally remain hardcoded
 // placeholder data — no real entities exist for them yet.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
@@ -89,6 +95,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       facility.name.toLowerCase().includes(normalizedQuery) ||
       facility.summary.toLowerCase().includes(normalizedQuery) ||
       facility.category.toLowerCase().includes(normalizedQuery),
+  );
+
+  const medicalKnowledgeEntries = hasQuery ? await listPublishedMedicalKnowledge() : [];
+  const matchedMedicalKnowledge = medicalKnowledgeEntries.filter(
+    (entry) =>
+      entry.name.toLowerCase().includes(normalizedQuery) ||
+      entry.summary.toLowerCase().includes(normalizedQuery) ||
+      entry.knowledgeType.toLowerCase().includes(normalizedQuery),
   );
 
   return (
@@ -222,6 +236,27 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     subtitle={facility.summary}
                     meta={[facility.category]}
                     actions={[{ label: "View Facility", href: `/facilities/${facility.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
+
+            {matchedMedicalKnowledge.length > 0 && (
+              <SearchResultSection
+                id="search-medical-knowledge-heading"
+                title="Medical Knowledge"
+                description="Tests, imaging, and procedures related to your search."
+              >
+                {matchedMedicalKnowledge.map((entry) => (
+                  <SearchResultCard
+                    key={entry.id}
+                    icon={<FlaskIcon className="size-5" />}
+                    title={entry.name}
+                    subtitle={entry.summary}
+                    meta={[entry.knowledgeType]}
+                    actions={[
+                      { label: "View Details", href: `/medical-knowledge/${entry.slug}` },
+                    ]}
                   />
                 ))}
               </SearchResultSection>

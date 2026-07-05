@@ -18,6 +18,8 @@ tags:
     description: Department management operations
   - name: facilities
     description: Facility management operations
+  - name: medical-knowledge
+    description: Medical Knowledge management operations
 paths:
   /healthz:
     get:
@@ -879,6 +881,285 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /medical-knowledge:
+    get:
+      operationId: listMedicalKnowledge
+      tags: [medical-knowledge]
+      summary: List all medical knowledge entries
+      responses:
+        "200":
+          description: List of medical knowledge entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicalKnowledge"
+    post:
+      operationId: createMedicalKnowledge
+      tags: [medical-knowledge]
+      summary: Create a medical knowledge entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalKnowledgeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalKnowledge"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /medical-knowledge/published:
+    get:
+      operationId: listPublishedMedicalKnowledge
+      tags: [medical-knowledge]
+      summary: List published medical knowledge entries
+      responses:
+        "200":
+          description: Published medical knowledge entries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MedicalKnowledge"
+  /medical-knowledge/slug/{slug}:
+    get:
+      operationId: getMedicalKnowledgeBySlug
+      tags: [medical-knowledge]
+      summary: Get a medical knowledge entry by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Medical knowledge entry found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalKnowledge"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /medical-knowledge/{id}:
+    get:
+      operationId: getMedicalKnowledgeById
+      tags: [medical-knowledge]
+      summary: Get a medical knowledge entry by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Medical knowledge entry found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalKnowledge"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateMedicalKnowledge
+      tags: [medical-knowledge]
+      summary: Update a medical knowledge entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalKnowledgeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MedicalKnowledge"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteMedicalKnowledge
+      tags: [medical-knowledge]
+      summary: Delete a medical knowledge entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /medical-knowledge/{id}/departments:
+    get:
+      operationId: listDepartmentsForKnowledge
+      tags: [medical-knowledge, departments]
+      summary: List departments associated with a medical knowledge entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Departments associated with this medical knowledge entry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setDepartmentsForKnowledge
+      tags: [medical-knowledge, departments]
+      summary: Replace the set of departments a medical knowledge entry is associated with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalKnowledgeDepartmentIds"
+      responses:
+        "200":
+          description: Updated department associations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /medical-knowledge/{id}/guides:
+    get:
+      operationId: listGuidesForKnowledge
+      tags: [medical-knowledge, guides]
+      summary: List guides associated with a medical knowledge entry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Guides associated with this medical knowledge entry
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guide"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setGuidesForKnowledge
+      tags: [medical-knowledge, guides]
+      summary: Replace the set of guides a medical knowledge entry is associated with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MedicalKnowledgeGuideIds"
+      responses:
+        "200":
+          description: Updated guide associations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Guide"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Medical knowledge entry not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -1413,6 +1694,177 @@ components:
         - hospitalIds
       properties:
         hospitalIds:
+          type: array
+          items:
+            type: integer
+    # Medical Knowledge (Capability-006).
+    #
+    # EDUCATIONAL INFORMATION ONLY. This entity explains what a medical
+    # test, imaging study, diagnostic procedure, screening, or measurement
+    # is, why it's done, how to prepare, and how it's performed. It
+    # intentionally carries NO patient-specific data, NO report
+    # values/ranges, and NO diagnosis — those must never be added to this
+    # schema. knowledgeType is a controlled enum, not free text. Every
+    # public page rendering this entity must show the educational
+    # disclaimer alongside it. This entity is deliberately NOT related to
+    # Hospital — only to Department and Guide, via separate join
+    # endpoints, mirroring the Facility<->Hospital association pattern.
+    KnowledgeType:
+      type: string
+      enum:
+        - LABORATORY_TEST
+        - IMAGING
+        - DIAGNOSTIC_PROCEDURE
+        - SCREENING
+        - MEASUREMENT
+    MedicalKnowledgeStatus:
+      type: string
+      enum: [draft, published]
+    MedicalKnowledge:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - knowledgeType
+        - summary
+        - overview
+        - purpose
+        - preparation
+        - howItIsPerformed
+        - status
+        - verified
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        knowledgeType:
+          $ref: "#/components/schemas/KnowledgeType"
+        summary:
+          type: string
+        overview:
+          type: string
+        purpose:
+          type: string
+        preparation:
+          type: string
+        howItIsPerformed:
+          type: string
+        status:
+          $ref: "#/components/schemas/MedicalKnowledgeStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    MedicalKnowledgeInput:
+      type: object
+      required:
+        - name
+        - knowledgeType
+        - summary
+        - overview
+        - purpose
+        - preparation
+        - howItIsPerformed
+      properties:
+        name:
+          type: string
+          minLength: 1
+        knowledgeType:
+          $ref: "#/components/schemas/KnowledgeType"
+        summary:
+          type: string
+          minLength: 1
+        overview:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          minLength: 1
+        preparation:
+          type: string
+          minLength: 1
+        howItIsPerformed:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/MedicalKnowledgeStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    MedicalKnowledgeUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        knowledgeType:
+          $ref: "#/components/schemas/KnowledgeType"
+        summary:
+          type: string
+          minLength: 1
+        overview:
+          type: string
+          minLength: 1
+        purpose:
+          type: string
+          minLength: 1
+        preparation:
+          type: string
+          minLength: 1
+        howItIsPerformed:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/MedicalKnowledgeStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    MedicalKnowledgeDepartmentIds:
+      type: object
+      description: Replaces the full set of departments a medical knowledge entry is associated with.
+      required:
+        - departmentIds
+      properties:
+        departmentIds:
+          type: array
+          items:
+            type: integer
+    MedicalKnowledgeGuideIds:
+      type: object
+      description: Replaces the full set of guides a medical knowledge entry is associated with.
+      required:
+        - guideIds
+      properties:
+        guideIds:
           type: array
           items:
             type: integer

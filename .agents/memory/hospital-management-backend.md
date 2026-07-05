@@ -49,3 +49,14 @@ reusable-entity capability (e.g. a future Procedure/Service entity), copy
 this template file-for-file rather than re-deriving the shape — the only
 per-entity differences are field names and which fields participate in
 search matching.
+
+**Template also scales to zero-hospital-relation entities with multiple
+join tables:** Medical Knowledge (Capability-006) has no Hospital
+relationship at all — only two separate many-to-many joins (Departments and
+Guides) — and is intentionally NOT integrated into the Homepage or
+Hospital-profile pages (Search-only integration, by explicit product
+scope). The repository simply repeats the
+`set<Join>For<Entity>`/`list<Join>For<Entity>` pair once per join table;
+nothing else about the template changes. Don't assume every entity needs a
+Hospital link or every capability needs homepage/hospital-page
+integration — check the spec's integration scope before wiring those in.

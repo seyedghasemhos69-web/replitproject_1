@@ -4,6 +4,7 @@ import hospitalsRouter from "./hospitals";
 import guidesRouter from "./guides";
 import departmentsRouter from "./departments";
 import facilitiesRouter from "./facilities";
+import medicalKnowledgeRouter from "./medical-knowledge";
 
 const router: IRouter = Router();
 
@@ -12,5 +13,6 @@ router.use(hospitalsRouter);
 router.use(guidesRouter);
 router.use(departmentsRouter);
 router.use(facilitiesRouter);
+router.use(medicalKnowledgeRouter);
 
 export default router;

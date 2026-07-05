@@ -1018,3 +1018,323 @@ export const SetHospitalsForFacilityResponseItem = zod.object({
 export const SetHospitalsForFacilityResponse = zod.array(SetHospitalsForFacilityResponseItem)
 
 
+/**
+ * @summary List all medical knowledge entries
+ */
+export const ListMedicalKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "purpose": zod.string(),
+  "preparation": zod.string(),
+  "howItIsPerformed": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListMedicalKnowledgeResponse = zod.array(ListMedicalKnowledgeResponseItem)
+
+
+/**
+ * @summary Create a medical knowledge entry
+ */
+
+
+
+
+
+
+
+
+export const CreateMedicalKnowledgeBody = zod.object({
+  "name": zod.string().min(1),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string().min(1),
+  "overview": zod.string().min(1),
+  "purpose": zod.string().min(1),
+  "preparation": zod.string().min(1),
+  "howItIsPerformed": zod.string().min(1),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const CreateMedicalKnowledgeResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "purpose": zod.string(),
+  "preparation": zod.string(),
+  "howItIsPerformed": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List published medical knowledge entries
+ */
+export const ListPublishedMedicalKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "purpose": zod.string(),
+  "preparation": zod.string(),
+  "howItIsPerformed": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPublishedMedicalKnowledgeResponse = zod.array(ListPublishedMedicalKnowledgeResponseItem)
+
+
+/**
+ * @summary Get a medical knowledge entry by slug
+ */
+export const GetMedicalKnowledgeBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetMedicalKnowledgeBySlugResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "purpose": zod.string(),
+  "preparation": zod.string(),
+  "howItIsPerformed": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a medical knowledge entry by id
+ */
+export const GetMedicalKnowledgeByIdParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetMedicalKnowledgeByIdResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "purpose": zod.string(),
+  "preparation": zod.string(),
+  "howItIsPerformed": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a medical knowledge entry
+ */
+export const UpdateMedicalKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+
+
+
+export const UpdateMedicalKnowledgeBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']).optional(),
+  "summary": zod.string().min(1).optional(),
+  "overview": zod.string().min(1).optional(),
+  "purpose": zod.string().min(1).optional(),
+  "preparation": zod.string().min(1).optional(),
+  "howItIsPerformed": zod.string().min(1).optional(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const UpdateMedicalKnowledgeResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "knowledgeType": zod.enum(['LABORATORY_TEST', 'IMAGING', 'DIAGNOSTIC_PROCEDURE', 'SCREENING', 'MEASUREMENT']),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "purpose": zod.string(),
+  "preparation": zod.string(),
+  "howItIsPerformed": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a medical knowledge entry
+ */
+export const DeleteMedicalKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteMedicalKnowledgeResponse = zod.void()
+
+
+/**
+ * @summary List departments associated with a medical knowledge entry
+ */
+export const ListDepartmentsForKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListDepartmentsForKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListDepartmentsForKnowledgeResponse = zod.array(ListDepartmentsForKnowledgeResponseItem)
+
+
+/**
+ * @summary Replace the set of departments a medical knowledge entry is associated with
+ */
+export const SetDepartmentsForKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SetDepartmentsForKnowledgeBody = zod.object({
+  "departmentIds": zod.array(zod.number())
+}).describe('Replaces the full set of departments a medical knowledge entry is associated with.')
+
+export const SetDepartmentsForKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const SetDepartmentsForKnowledgeResponse = zod.array(SetDepartmentsForKnowledgeResponseItem)
+
+
+/**
+ * @summary List guides associated with a medical knowledge entry
+ */
+export const ListGuidesForKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListGuidesForKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListGuidesForKnowledgeResponse = zod.array(ListGuidesForKnowledgeResponseItem)
+
+
+/**
+ * @summary Replace the set of guides a medical knowledge entry is associated with
+ */
+export const SetGuidesForKnowledgeParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SetGuidesForKnowledgeBody = zod.object({
+  "guideIds": zod.array(zod.number())
+}).describe('Replaces the full set of guides a medical knowledge entry is associated with.')
+
+export const SetGuidesForKnowledgeResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "title": zod.string(),
+  "summary": zod.string(),
+  "content": zod.string(),
+  "category": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const SetGuidesForKnowledgeResponse = zod.array(SetGuidesForKnowledgeResponseItem)
+
+
