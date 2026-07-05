@@ -30,6 +30,7 @@ import {
   CupIcon,
   AccessibilityIcon,
 } from "@/components/icons";
+import { formatDate } from "@/lib/format-date";
 
 // FEATURE-003: Hospital Profile Experience. Server Component.
 //
@@ -51,16 +52,6 @@ type HospitalPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-function formatLastVerified(lastVerifiedAt: string | null): string {
-  if (!lastVerifiedAt) {
-    return "Not yet verified";
-  }
-  return new Date(lastVerifiedAt).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
 
 export async function generateMetadata({ params }: HospitalPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -184,7 +175,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           city={hospital.city}
           type={hospital.hospitalType}
           verified={hospital.verified}
-          lastVerified={formatLastVerified(hospital.lastVerifiedAt ?? null)}
+          lastVerified={formatDate(hospital.lastVerifiedAt)}
         />
         <HospitalSearchBar />
       </Container>
@@ -231,7 +222,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           <SearchResultCard
             icon={<ClockIcon className="size-5" />}
             title="Last Verified"
-            subtitle={formatLastVerified(hospital.lastVerifiedAt ?? null)}
+            subtitle={formatDate(hospital.lastVerifiedAt)}
           />
         </SearchResultSection>
       </Container>

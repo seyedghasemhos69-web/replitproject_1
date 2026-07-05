@@ -2,14 +2,17 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/container";
+import { EntityHeader } from "@/components/entity-header";
+import { EntitySection } from "@/components/entity-section";
 import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
-import { FlaskIcon, ClockIcon, BookOpenIcon, MapPinIcon, AlertTriangleIcon } from "@/components/icons";
+import { FlaskIcon, BookOpenIcon, MapPinIcon, AlertTriangleIcon } from "@/components/icons";
 import {
   getPublishedMedicalKnowledgeBySlug,
   listDepartmentsForKnowledge,
   listGuidesForKnowledge,
 } from "@/lib/medical-knowledge";
+import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/lib/seo";
 
 // Capability-006: Public Medical Knowledge page. Server Component.
 //
@@ -33,31 +36,20 @@ const KNOWLEDGE_TYPE_LABELS: Record<string, string> = {
   MEASUREMENT: "Measurement",
 };
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "Not yet verified";
-  return new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 export async function generateMetadata({ params }: MedicalKnowledgePageProps): Promise<Metadata> {
   const { slug } = await params;
 
   try {
     const entry = await getPublishedMedicalKnowledgeBySlug(slug);
-    if (!entry) {
-      return { title: "Medical Knowledge Not Found | Atlas" };
-    }
-    return {
-      title: entry.seoTitle || `${entry.name} | Atlas`,
-      description: entry.seoDescription || entry.summary,
-    };
+    if (!entry) return notFoundMetadata("Medical Knowledge Entry");
+    return buildEntityMetadata({
+      name: entry.name,
+      seoTitle: entry.seoTitle,
+      summary: entry.summary,
+      seoDescription: entry.seoDescription,
+    });
   } catch {
-    // Metadata generation must never throw — fall back to a generic title
-    // and let the page body's own error handling surface the real error.
-    return { title: "Medical Knowledge | Atlas" };
+    return errorFallbackMetadata("Medical Knowledge");
   }
 }
 
@@ -76,58 +68,47 @@ export default async function MedicalKnowledgePage({ params }: MedicalKnowledgeP
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
-      <Container className="flex flex-col gap-4">
-        <span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {KNOWLEDGE_TYPE_LABELS[entry.knowledgeType] ?? entry.knowledgeType}
-        </span>
-        <h1 className="text-3xl font-semibold">{entry.name}</h1>
-        <p className="max-w-2xl text-muted-foreground">{entry.summary}</p>
-        <span className="flex items-center gap-1 text-sm text-muted-foreground">
-          <ClockIcon className="size-4" />
-          Last verified: {formatDate(entry.lastVerifiedAt)}
-        </span>
+      <Container>
+        <EntityHeader
+          badge={
+            <span className="w-fit rounded-full bg-muted px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              {KNOWLEDGE_TYPE_LABELS[entry.knowledgeType] ?? entry.knowledgeType}
+            </span>
+          }
+          name={entry.name}
+          summary={entry.summary}
+          lastVerifiedAt={entry.lastVerifiedAt}
+        />
       </Container>
 
       <Container>
-        <section aria-labelledby="knowledge-overview-heading">
-          <h2 id="knowledge-overview-heading" className="text-xl font-semibold">
-            Overview
-          </h2>
+        <EntitySection id="knowledge-overview-heading" title="Overview">
           <div className="mt-3 max-w-3xl whitespace-pre-wrap rounded-xl border border-border bg-card p-6 text-card-foreground">
             {entry.overview}
           </div>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="knowledge-purpose-heading">
-          <h2 id="knowledge-purpose-heading" className="text-xl font-semibold">
-            Purpose
-          </h2>
+        <EntitySection id="knowledge-purpose-heading" title="Purpose">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">{entry.purpose}</p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="knowledge-preparation-heading">
-          <h2 id="knowledge-preparation-heading" className="text-xl font-semibold">
-            Preparation
-          </h2>
+        <EntitySection id="knowledge-preparation-heading" title="Preparation">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
             {entry.preparation}
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="knowledge-how-performed-heading">
-          <h2 id="knowledge-how-performed-heading" className="text-xl font-semibold">
-            How It Is Performed
-          </h2>
+        <EntitySection id="knowledge-how-performed-heading" title="How It Is Performed">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
             {entry.howItIsPerformed}
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>

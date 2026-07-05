@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/container";
+import { EntityHeader } from "@/components/entity-header";
+import { EntitySection } from "@/components/entity-section";
 import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
-import { HospitalIcon, ClockIcon, BookOpenIcon } from "@/components/icons";
+import { HospitalIcon, BookOpenIcon } from "@/components/icons";
 import { getPublishedDepartmentBySlug, listHospitalsForDepartment } from "@/lib/departments";
+import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/lib/seo";
 
 // Capability-004: Public Department page. Server Component.
 //
@@ -16,31 +19,20 @@ type DepartmentPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "Not yet verified";
-  return new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 export async function generateMetadata({ params }: DepartmentPageProps): Promise<Metadata> {
   const { slug } = await params;
 
   try {
     const department = await getPublishedDepartmentBySlug(slug);
-    if (!department) {
-      return { title: "Department Not Found | Atlas" };
-    }
-    return {
-      title: department.seoTitle || `${department.name} | Atlas`,
-      description: department.seoDescription || department.summary,
-    };
+    if (!department) return notFoundMetadata("Department");
+    return buildEntityMetadata({
+      name: department.name,
+      seoTitle: department.seoTitle,
+      summary: department.summary,
+      seoDescription: department.seoDescription,
+    });
   } catch {
-    // Metadata generation must never throw — fall back to a generic title
-    // and let the page body's own error handling surface the real error.
-    return { title: "Department | Atlas" };
+    return errorFallbackMetadata("Department");
   }
 }
 
@@ -56,68 +48,52 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
-      <Container className="flex flex-col gap-4">
-        <h1 className="text-3xl font-semibold">{department.name}</h1>
-        <p className="max-w-2xl text-muted-foreground">{department.summary}</p>
-        <span className="flex items-center gap-1 text-sm text-muted-foreground">
-          <ClockIcon className="size-4" />
-          Last verified: {formatDate(department.lastVerifiedAt)}
-        </span>
+      <Container>
+        <EntityHeader
+          name={department.name}
+          summary={department.summary}
+          lastVerifiedAt={department.lastVerifiedAt}
+        />
       </Container>
 
       <Container>
-        <section aria-labelledby="department-overview-heading">
-          <h2 id="department-overview-heading" className="text-xl font-semibold">
-            Overview
-          </h2>
+        <EntitySection id="department-overview-heading" title="Overview">
           <div className="mt-3 max-w-3xl whitespace-pre-wrap rounded-xl border border-border bg-card p-6 text-card-foreground">
             {department.overview}
           </div>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="department-treats-heading">
-          <h2 id="department-treats-heading" className="text-xl font-semibold">
-            What It Treats
-          </h2>
+        <EntitySection id="department-treats-heading" title="What It Treats">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
             {department.whatItTreats}
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="department-symptoms-heading">
-          <h2 id="department-symptoms-heading" className="text-xl font-semibold">
-            Common Symptoms
-          </h2>
+        <EntitySection id="department-symptoms-heading" title="Common Symptoms">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
             {department.commonSymptoms}
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="department-when-to-visit-heading">
-          <h2 id="department-when-to-visit-heading" className="text-xl font-semibold">
-            When to Visit
-          </h2>
+        <EntitySection id="department-when-to-visit-heading" title="When to Visit">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
             {department.whenToVisit}
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
-        <section aria-labelledby="department-procedures-heading">
-          <h2 id="department-procedures-heading" className="text-xl font-semibold">
-            Common Procedures
-          </h2>
+        <EntitySection id="department-procedures-heading" title="Common Procedures">
           <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
             {department.commonProcedures}
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>

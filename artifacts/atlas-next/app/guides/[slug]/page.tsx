@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Container } from "@/components/container";
+import { EntityHeader } from "@/components/entity-header";
+import { EntitySection } from "@/components/entity-section";
 import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
-import { HospitalIcon, ClockIcon, BookOpenIcon } from "@/components/icons";
+import { HospitalIcon, BookOpenIcon } from "@/components/icons";
 import { getPublishedGuideBySlug, listHospitalsForGuide } from "@/lib/guides";
+import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/lib/seo";
 
 // Capability-003, Phase 7: Public Guide page. Server Component.
 //
@@ -17,31 +20,22 @@ type GuidePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-function formatDate(value: string | null | undefined): string {
-  if (!value) return "Not yet verified";
-  return new Date(value).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
-}
-
 export async function generateMetadata({ params }: GuidePageProps): Promise<Metadata> {
   const { slug } = await params;
 
   try {
     const guide = await getPublishedGuideBySlug(slug);
-    if (!guide) {
-      return { title: "Guide Not Found | Atlas" };
-    }
-    return {
-      title: `${guide.title} | Atlas`,
-      description: guide.seoDescription || guide.summary,
-    };
+    if (!guide) return notFoundMetadata("Guide");
+    // Guide uses guide.title as the primary display name (not .name).
+    // seoTitle is intentionally not overridden here — the title is always
+    // derived from guide.title to preserve the established behavior.
+    return buildEntityMetadata({
+      name: guide.title,
+      summary: guide.summary,
+      seoDescription: guide.seoDescription,
+    });
   } catch {
-    // Metadata generation must never throw — fall back to a generic title
-    // and let the page body's own error handling surface the real error.
-    return { title: "Guide | Atlas" };
+    return errorFallbackMetadata("Guide");
   }
 }
 
@@ -57,27 +51,25 @@ export default async function GuidePage({ params }: GuidePageProps) {
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
-      <Container className="flex flex-col gap-4">
-        <span className="w-fit rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
-          {guide.category}
-        </span>
-        <h1 className="text-3xl font-semibold">{guide.title}</h1>
-        <p className="max-w-2xl text-muted-foreground">{guide.summary}</p>
-        <span className="flex items-center gap-1 text-sm text-muted-foreground">
-          <ClockIcon className="size-4" />
-          Last verified: {formatDate(guide.lastVerifiedAt)}
-        </span>
+      <Container>
+        <EntityHeader
+          badge={
+            <span className="w-fit rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground">
+              {guide.category}
+            </span>
+          }
+          name={guide.title}
+          summary={guide.summary}
+          lastVerifiedAt={guide.lastVerifiedAt}
+        />
       </Container>
 
       <Container>
-        <section aria-labelledby="guide-content-heading">
-          <h2 id="guide-content-heading" className="sr-only">
-            Guide Content
-          </h2>
+        <EntitySection id="guide-content-heading" title="Guide Content" srOnlyTitle>
           <div className="max-w-3xl whitespace-pre-wrap rounded-xl border border-border bg-card p-6 text-card-foreground">
             {guide.content}
           </div>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>
@@ -104,15 +96,12 @@ export default async function GuidePage({ params }: GuidePageProps) {
       </Container>
 
       <Container>
-        <section aria-labelledby="guide-related-guides-heading">
-          <h2 id="guide-related-guides-heading" className="text-xl font-semibold">
-            Related Guides
-          </h2>
+        <EntitySection id="guide-related-guides-heading" title="Related Guides">
           <p className="mt-3 max-w-2xl text-muted-foreground">
             Related guide recommendations aren&apos;t available yet — this section is a placeholder
             until a relatedness concept is designed.
           </p>
-        </section>
+        </EntitySection>
       </Container>
 
       <Container>

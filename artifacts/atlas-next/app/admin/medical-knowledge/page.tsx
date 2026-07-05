@@ -22,6 +22,8 @@ import type {
   MedicalKnowledge,
   MedicalKnowledgeInput,
 } from "@workspace/api-client-react";
+import { AdminSeoFields } from "@/components/admin/admin-seo-fields";
+import { AdminStatusSelect } from "@/components/admin/admin-status-select";
 
 const KNOWLEDGE_TYPES: MedicalKnowledgeInput["knowledgeType"][] = [
   "LABORATORY_TEST",
@@ -349,35 +351,17 @@ export default function AdminMedicalKnowledgePage() {
             />
           </label>
 
-          <label>
-            Status
-            <select
-              value={form.status ?? "draft"}
-              onChange={(e) =>
-                setForm({ ...form, status: e.target.value as MedicalKnowledgeInput["status"] })
-              }
-            >
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-            </select>
-          </label>
+          <AdminStatusSelect
+            value={form.status ?? "draft"}
+            onChange={(v) => setForm({ ...form, status: v as MedicalKnowledgeInput["status"] })}
+          />
 
-          <label>
-            SEO Title (optional)
-            <input
-              value={form.seoTitle ?? ""}
-              onChange={(e) => setForm({ ...form, seoTitle: e.target.value })}
-            />
-          </label>
-
-          <label>
-            SEO Description (optional)
-            <textarea
-              rows={2}
-              value={form.seoDescription ?? ""}
-              onChange={(e) => setForm({ ...form, seoDescription: e.target.value })}
-            />
-          </label>
+          <AdminSeoFields
+            seoTitle={form.seoTitle ?? ""}
+            seoDescription={form.seoDescription ?? ""}
+            onSeoTitleChange={(v) => setForm({ ...form, seoTitle: v })}
+            onSeoDescriptionChange={(v) => setForm({ ...form, seoDescription: v })}
+          />
 
           <fieldset style={{ border: "1px solid #ccc", padding: 8 }}>
             <legend>Associated Departments</legend>
