@@ -1,0 +1,116 @@
+import { Router, type IRouter } from "express";
+import {
+  CreateHospitalResponse,
+  DeleteHospitalParams,
+  GetHospitalBySlugParams,
+  GetHospitalBySlugResponse,
+  GetHospitalParams,
+  GetHospitalResponse,
+  ListHospitalsResponse,
+  UpdateHospitalParams,
+  UpdateHospitalResponse,
+} from "@workspace/api-zod";
+import { HospitalRepository } from "../../repositories/hospital.repository";
+import { HospitalCreateSchema, HospitalUpdateSchema } from "../../validators/hospital";
+import { generateUniqueSlug } from "../../lib/slugify";
+
+const router: IRouter = Router();
+
+router.get("/hospitals", async (_req, res): Promise<void> => {
+  const hospitals = await HospitalRepository.list();
+  res.json(ListHospitalsResponse.parse(hospitals));
+});
+
+router.post("/hospitals", async (req, res): Promise<void> => {
+  const parsed = HospitalCreateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    req.log.warn({ errors: parsed.error.message }, "Invalid hospital create payload");
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const slug = await generateUniqueSlug(parsed.data.name, async (candidate) => {
+    const existing = await HospitalRepository.findBySlug(candidate);
+    return existing !== undefined;
+  });
+
+  const hospital = await HospitalRepository.create({ ...parsed.data, slug });
+  res.status(201).json(CreateHospitalResponse.parse(hospital));
+});
+
+router.get("/hospitals/slug/:slug", async (req, res): Promise<void> => {
+  const params = GetHospitalBySlugParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.findBySlug(params.data.slug);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  res.json(GetHospitalBySlugResponse.parse(hospital));
+});
+
+router.get("/hospitals/:id", async (req, res): Promise<void> => {
+  const params = GetHospitalParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.findById(params.data.id);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  res.json(GetHospitalResponse.parse(hospital));
+});
+
+router.patch("/hospitals/:id", async (req, res): Promise<void> => {
+  const params = UpdateHospitalParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const parsed = HospitalUpdateSchema.safeParse(req.body);
+  if (!parsed.success) {
+    req.log.warn({ errors: parsed.error.message }, "Invalid hospital update payload");
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.update(params.data.id, parsed.data);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  res.json(UpdateHospitalResponse.parse(hospital));
+});
+
+router.delete("/hospitals/:id", async (req, res): Promise<void> => {
+  const params = DeleteHospitalParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.delete(params.data.id);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  res.sendStatus(204);
+});
+
+export default router;
+
+// TODO(Capability-002+): AI, auth/permissions, search, doctors, departments,
+// OPD schedules, and file/image uploads are explicitly out of scope for
+// Capability-001 and are not implemented anywhere in this router.

@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: hospitals
+    description: Hospital management operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,145 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /hospitals:
+    get:
+      operationId: listHospitals
+      tags: [hospitals]
+      summary: List hospitals
+      responses:
+        "200":
+          description: List of hospitals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+    post:
+      operationId: createHospital
+      tags: [hospitals]
+      summary: Create a hospital
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/slug/{slug}:
+    get:
+      operationId: getHospitalBySlug
+      tags: [hospitals]
+      summary: Get a hospital by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Hospital found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+        "404":
+          description: Hospital not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/{id}:
+    get:
+      operationId: getHospital
+      tags: [hospitals]
+      summary: Get a hospital by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hospital found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+        "404":
+          description: Hospital not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateHospital
+      tags: [hospitals]
+      summary: Update a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/HospitalUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Hospital"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Hospital not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteHospital
+      tags: [hospitals]
+      summary: Delete a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Hospital not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +174,136 @@ components:
           type: string
       required:
         - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+    # Hospital Management (Capability-001).
+    #
+    # Stable, relatively-static information only. OPD timings, departments,
+    # and doctors are separate entities introduced by later capabilities —
+    # do not add those fields here.
+    Hospital:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - hospitalType
+        - city
+        - state
+        - country
+        - address
+        - emergencyAvailable
+        - verified
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        hospitalType:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        country:
+          type: string
+        address:
+          type: string
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        emergencyAvailable:
+          type: boolean
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    HospitalInput:
+      type: object
+      required:
+        - name
+        - hospitalType
+        - city
+        - state
+        - country
+        - address
+      properties:
+        name:
+          type: string
+          minLength: 1
+        hospitalType:
+          type: string
+          minLength: 1
+        city:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        country:
+          type: string
+          minLength: 1
+        address:
+          type: string
+          minLength: 1
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        emergencyAvailable:
+          type: boolean
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    HospitalUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        hospitalType:
+          type: string
+          minLength: 1
+        city:
+          type: string
+          minLength: 1
+        state:
+          type: string
+          minLength: 1
+        country:
+          type: string
+          minLength: 1
+        address:
+          type: string
+          minLength: 1
+        phone:
+          type: ["string", "null"]
+        website:
+          type: ["string", "null"]
+        emergencyAvailable:
+          type: boolean
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
 

@@ -1,9 +1,11 @@
 # Project Atlas
 
 Engineering foundation for a long-term, production-grade AI-powered
-healthcare platform. Product requirements, healthcare workflows, database
-entities, and UI pages are not yet designed — this repo currently contains
-only the engineering scaffold future modules will build on top of.
+healthcare platform. Most product requirements, healthcare workflows, and UI
+pages are not yet designed. The first backend capability — Hospital
+Management (Capability-001) — has been implemented as the initial database
+entity, CRUD API, and admin UI; everything else is still scaffold for future
+modules to build on top of.
 
 ## Run & Operate
 
@@ -22,7 +24,7 @@ only the engineering scaffold future modules will build on top of.
 - pnpm workspaces, Node.js 24, TypeScript 5.9
 - Frontend: React + Vite (`artifacts/atlas-web`)
 - API: Express 5 (`artifacts/api-server`)
-- DB: PostgreSQL + Drizzle ORM (schema not yet defined)
+- DB: PostgreSQL + Drizzle ORM (`hospitals` table defined; see `lib/db/src/schema/hospitals.ts`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle) for the API server; Vite static build for the frontend
@@ -37,9 +39,16 @@ only the engineering scaffold future modules will build on top of.
   (data-access layer), `lib/` (thin third-party wrappers), `hooks/` (shared
   hooks), `types/` (shared types), `utils/` (pure helpers), `config/` (app
   config, incl. validated env access in `config/env.ts`).
-- `artifacts/api-server/src/` — Express app, routes in `src/routes/`.
+- `artifacts/api-server/src/` — Express app: `routes/` (thin handlers),
+  `repositories/` (pure data access, no business logic),
+  `validators/` (stable re-export of the generated `@workspace/api-zod`
+  schemas), `lib/` (shared helpers, e.g. slug generation).
 - `lib/api-spec/openapi.yaml` — source of truth for all API contracts.
-- `lib/db/src/schema/` — Drizzle schema definitions (currently empty).
+- `lib/db/src/schema/` — Drizzle schema definitions (`hospitals.ts` is the
+  first entity; each future entity gets its own file here).
+- `artifacts/atlas-next/app/admin/hospitals/` — minimal internal Hospital
+  Management admin page (list/create/delete), unauthenticated, no styling
+  polish by design.
 - See the root `README.md` for the full repository layout diagram.
 
 ## Architecture decisions
@@ -48,36 +57,53 @@ only the engineering scaffold future modules will build on top of.
   code: `features/`, `services/`, `types/`, `config/` exist as empty/stub
   directories with `README.md`/TODO markers so future feature work has an
   obvious home without needing a restructuring pass.
-- No authentication, database schema, business logic, or AI/chatbot
-  functionality has been implemented yet — these are explicitly deferred
-  until product requirements exist. Do not assume or scaffold them ahead of
-  design decisions; see the TODO comments in `src/config`, `src/features`,
-  `src/services`, `src/types`, and `lib/db/src/schema` for the exact
-  decision points left open.
+- No authentication, authorization, or AI/chatbot functionality has been
+  implemented yet — these are explicitly deferred until product
+  requirements exist. Do not assume or scaffold them ahead of design
+  decisions.
+- Backend capability pattern (established by Hospital Management,
+  Capability-001): entity + drizzle-zod schema in `lib/db/src/schema/`,
+  HTTP contract defined in `lib/api-spec/openapi.yaml` (single source of
+  truth), generated `@workspace/api-zod` schemas re-exported from a stable
+  `validators/` path, a business-logic-free `repositories/` data-access
+  layer, and thin route handlers. Follow this same layering for future
+  entities (departments, doctors, OPD schedules) rather than inventing a
+  new pattern per entity.
 - Code quality tooling (ESLint flat config, Prettier, EditorConfig) is
   configured once at the workspace root and applies to every artifact/lib,
   rather than duplicated per package.
 
 ## Product
 
-Not yet defined. No hospital pages, patient/provider workflows, or
-healthcare-specific business logic exist in this codebase — they will be
-added once product requirements are designed.
+Mostly not yet defined. The only implemented entity is Hospital (stable,
+relatively-static fields only — see `lib/db/src/schema/hospitals.ts`), with
+CRUD API endpoints and a minimal unauthenticated `/admin/hospitals` page in
+`atlas-next`. Departments, doctors, OPD schedules, search, auth, and AI are
+explicitly out of scope until requested — do not scaffold them ahead of
+design decisions.
 
 ## User preferences
 
-- This is a foundation-only phase: do not add features, healthcare
-  workflows, database entities, auth, AI/chatbot functionality, or business
-  logic until explicitly requested. Leave TODO comments at real architecture
-  decision points instead of guessing.
+- This is a foundation-first phase: only add features, entities, auth,
+  AI/chatbot functionality, or business logic when explicitly requested for
+  that specific capability — don't get ahead of what's been asked for (e.g.
+  building Hospital Management didn't imply building departments/doctors
+  too). Leave TODO comments at real architecture decision points instead of
+  guessing.
 
 ## Gotchas
 
 - `artifacts/atlas-web/.env.example` documents client env vars; only
   `VITE_`-prefixed variables are exposed to browser code by Vite. Add new
   vars to both `.env.example` and `src/config/env.ts`'s schema together.
-- No database is provisioned yet — `lib/db/src/schema/index.ts` is
-  intentionally empty. Do not add tables speculatively.
+- The database is provisioned and has a `hospitals` table. Run
+  `pnpm --filter @workspace/db run push` after any schema change in
+  `lib/db/src/schema/`.
+- Cross-artifact calls: the API server is mounted at the top-level `/api`
+  path by the shared proxy, independent of each frontend's own base path.
+  Browser-side `fetch("/api/...")` calls work as-is from any frontend
+  (e.g. `atlas-next`'s admin page) — do not prefix with the frontend's own
+  base path.
 
 ## Pointers
 

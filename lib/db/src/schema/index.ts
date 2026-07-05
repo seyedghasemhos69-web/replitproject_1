@@ -1,5 +1,4 @@
-// Export your models here. Add one export per file
-// export * from "./posts";
+// Export your models here. Add one export per file.
 //
 // Each model/table should ideally be split into different files.
 // Each model/table should define a Drizzle table, insert schema, and types:
@@ -17,4 +16,8 @@
 //   export type InsertPost = z.infer<typeof insertPostSchema>;
 //   export type Post = typeof postsTable.$inferSelect;
 
-export {}
+export * from "./hospitals";
+
+// TODO(Capability-002+): departments, doctors, and OPD schedules will be
+// separate tables here, each referencing hospitalsTable.id via a foreign
+// key. Do not fold them into the hospitals table.
