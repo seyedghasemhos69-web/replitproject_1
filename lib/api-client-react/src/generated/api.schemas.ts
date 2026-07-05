@@ -149,3 +149,90 @@ export interface GuideHospitalIds {
   hospitalIds: number[];
 }
 
+export type DepartmentStatus = typeof DepartmentStatus[keyof typeof DepartmentStatus];
+
+
+export const DepartmentStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface Department {
+  id: number;
+  slug: string;
+  name: string;
+  summary: string;
+  overview: string;
+  whatItTreats: string;
+  commonSymptoms: string;
+  whenToVisit: string;
+  commonProcedures: string;
+  status: DepartmentStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DepartmentInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  summary: string;
+  /** @minLength 1 */
+  overview: string;
+  /** @minLength 1 */
+  whatItTreats: string;
+  /** @minLength 1 */
+  commonSymptoms: string;
+  /** @minLength 1 */
+  whenToVisit: string;
+  /** @minLength 1 */
+  commonProcedures: string;
+  status?: DepartmentStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface DepartmentUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @minLength 1 */
+  summary?: string;
+  /** @minLength 1 */
+  overview?: string;
+  /** @minLength 1 */
+  whatItTreats?: string;
+  /** @minLength 1 */
+  commonSymptoms?: string;
+  /** @minLength 1 */
+  whenToVisit?: string;
+  /** @minLength 1 */
+  commonProcedures?: string;
+  status?: DepartmentStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+/**
+ * Replaces the full set of hospitals a department is associated with.
+ */
+export interface DepartmentHospitalIds {
+  hospitalIds: number[];
+}
+

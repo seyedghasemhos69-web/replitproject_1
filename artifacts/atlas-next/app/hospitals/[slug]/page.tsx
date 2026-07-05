@@ -12,6 +12,7 @@ import { FaqItem } from "@/components/faq-item";
 import { GuideCard } from "@/components/guide-card";
 import { getHospitalBySlug } from "@/lib/hospitals";
 import { listPublishedGuidesForHospital } from "@/lib/guides";
+import { listPublishedDepartmentsForHospital } from "@/lib/departments";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -35,8 +36,11 @@ import {
 // verified date) to real Hospital data via lib/hospitals.ts. Capability-003
 // connected the "Healthcare Guides" section to real published Guide data
 // for this hospital via lib/guides.ts (falls back to the placeholder cards
-// below when the hospital has no published guides). Everything else below
-// the header — departments, doctors, OPD info, facilities, FAQs, related
+// below when the hospital has no published guides). Capability-004
+// connected the "Departments" section to real published Department data
+// for this hospital via lib/departments.ts (falls back to the placeholder
+// cards below when the hospital has no linked departments). Everything
+// else below the header — doctors, OPD info, facilities, FAQs, related
 // hospitals — remains placeholder content by design; those entities don't
 // exist yet (see the summary of future integration points).
 type HospitalPageProps = {
@@ -73,7 +77,9 @@ export async function generateMetadata({ params }: HospitalPageProps): Promise<M
   }
 }
 
-const departments = [
+// Placeholder departments, shown only when this hospital has no real
+// linked departments yet (see lib/departments.ts:listPublishedDepartmentsForHospital).
+const placeholderDepartments = [
   { title: "Cardiology", subtitle: "Heart and cardiovascular care." },
   { title: "Neurology", subtitle: "Brain, spine, and nervous system care." },
   { title: "Orthopedics", subtitle: "Bones, joints, and musculoskeletal care." },
@@ -161,6 +167,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
   }
 
   const hospitalGuides = await listPublishedGuidesForHospital(hospital.id);
+  const hospitalDepartments = await listPublishedDepartmentsForHospital(hospital.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -245,14 +252,24 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           title="Departments"
           description="Departments available at this hospital."
         >
-          {departments.map((department) => (
-            <SearchResultCard
-              key={department.title}
-              icon={<MapPinIcon className="size-5" />}
-              title={department.title}
-              subtitle={department.subtitle}
-            />
-          ))}
+          {hospitalDepartments.length > 0
+            ? hospitalDepartments.map((department) => (
+                <SearchResultCard
+                  key={department.id}
+                  icon={<MapPinIcon className="size-5" />}
+                  title={department.name}
+                  subtitle={department.summary}
+                  actions={[{ label: "View Department", href: `/departments/${department.slug}` }]}
+                />
+              ))
+            : placeholderDepartments.map((department) => (
+                <SearchResultCard
+                  key={department.title}
+                  icon={<MapPinIcon className="size-5" />}
+                  title={department.title}
+                  subtitle={department.subtitle}
+                />
+              ))}
         </SearchResultSection>
       </Container>
 

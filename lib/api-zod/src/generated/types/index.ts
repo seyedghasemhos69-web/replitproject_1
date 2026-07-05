@@ -6,6 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './department';
+export * from './departmentHospitalIds';
+export * from './departmentInput';
+export * from './departmentStatus';
+export * from './departmentUpdate';
 export * from './errorResponse';
 export * from './guide';
 export * from './guideHospitalIds';

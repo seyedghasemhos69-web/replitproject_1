@@ -19,7 +19,10 @@
 export * from "./hospitals";
 export * from "./guides";
 export * from "./hospital-guides";
+export * from "./departments";
+export * from "./hospital-departments";
 
-// TODO(Capability-004+): departments, doctors, and OPD schedules will be
-// separate tables here, each referencing hospitalsTable.id via a foreign
-// key. Do not fold them into the hospitals table.
+// TODO(Capability-005+): doctors and OPD schedules will be separate tables
+// here, each referencing hospitalsTable.id (and, for doctors, likely
+// departmentsTable.id) via a foreign key. Do not fold them into the
+// hospitals or departments tables.

@@ -6,6 +6,7 @@ import { SearchResultCard } from "@/components/search-result-card";
 import { EmptySearchState } from "@/components/empty-search-state";
 import { listHospitals } from "@/lib/hospitals";
 import { listPublishedGuides } from "@/lib/guides";
+import { listPublishedDepartments } from "@/lib/departments";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -20,9 +21,11 @@ import {
 // (see lib/hospitals.ts). Capability-003 replaced the Guides section with
 // real published Guide data (see lib/guides.ts), matched via simple
 // case-insensitive substring matching on title/summary/category — no
-// ranking/relevance scoring exists yet. OPD and Departments/Doctors
-// intentionally remain hardcoded placeholder data — no real entities exist
-// for them yet.
+// ranking/relevance scoring exists yet. Capability-004 replaced the
+// Departments section with real published Department data (see
+// lib/departments.ts), matched the same way on name/summary/whatItTreats.
+// OPD and Doctors intentionally remain hardcoded placeholder data — no
+// real entities exist for them yet.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -53,12 +56,6 @@ const opdResults = [
   },
 ] as const;
 
-const departmentResults = [
-  { title: "Cardiology", subtitle: "Heart and cardiovascular care." },
-  { title: "Orthopedics", subtitle: "Bones, joints, and musculoskeletal care." },
-  { title: "Neurology", subtitle: "Brain, spine, and nervous system care." },
-] as const;
-
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
   const query = q?.trim() ?? "";
@@ -73,6 +70,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       guide.title.toLowerCase().includes(normalizedQuery) ||
       guide.summary.toLowerCase().includes(normalizedQuery) ||
       guide.category.toLowerCase().includes(normalizedQuery),
+  );
+
+  const departments = hasQuery ? await listPublishedDepartments() : [];
+  const matchedDepartments = departments.filter(
+    (department) =>
+      department.name.toLowerCase().includes(normalizedQuery) ||
+      department.summary.toLowerCase().includes(normalizedQuery) ||
+      department.whatItTreats.toLowerCase().includes(normalizedQuery),
   );
 
   return (
@@ -134,20 +139,23 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               ))}
             </SearchResultSection>
 
-            <SearchResultSection
-              id="search-departments-heading"
-              title="Departments"
-              description="Hospital departments related to your search."
-            >
-              {departmentResults.map((department) => (
-                <SearchResultCard
-                  key={department.title}
-                  icon={<MapPinIcon className="size-5" />}
-                  title={department.title}
-                  subtitle={department.subtitle}
-                />
-              ))}
-            </SearchResultSection>
+            {matchedDepartments.length > 0 && (
+              <SearchResultSection
+                id="search-departments-heading"
+                title="Departments"
+                description="Hospital departments related to your search."
+              >
+                {matchedDepartments.map((department) => (
+                  <SearchResultCard
+                    key={department.id}
+                    icon={<MapPinIcon className="size-5" />}
+                    title={department.name}
+                    subtitle={department.summary}
+                    actions={[{ label: "View Department", href: `/departments/${department.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
 
             <SearchResultSection
               id="search-doctors-heading"

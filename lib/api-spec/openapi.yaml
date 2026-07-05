@@ -14,6 +14,8 @@ tags:
     description: Hospital management operations
   - name: guides
     description: Guide management operations
+  - name: departments
+    description: Department management operations
 paths:
   /healthz:
     get:
@@ -403,6 +405,242 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/{id}/departments:
+    get:
+      operationId: listDepartmentsForHospital
+      tags: [hospitals, departments]
+      summary: List published departments associated with a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published departments for this hospital
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+  /departments:
+    get:
+      operationId: listDepartments
+      tags: [departments]
+      summary: List all departments
+      responses:
+        "200":
+          description: List of departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+    post:
+      operationId: createDepartment
+      tags: [departments]
+      summary: Create a department
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /departments/published:
+    get:
+      operationId: listPublishedDepartments
+      tags: [departments]
+      summary: List published departments
+      responses:
+        "200":
+          description: Published departments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Department"
+  /departments/slug/{slug}:
+    get:
+      operationId: getDepartmentBySlug
+      tags: [departments]
+      summary: Get a department by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Department found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "404":
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /departments/{id}:
+    get:
+      operationId: getDepartment
+      tags: [departments]
+      summary: Get a department by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Department found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "404":
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateDepartment
+      tags: [departments]
+      summary: Update a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Department"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteDepartment
+      tags: [departments]
+      summary: Delete a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /departments/{id}/hospitals:
+    get:
+      operationId: listHospitalsForDepartment
+      tags: [departments, hospitals]
+      summary: List hospitals associated with a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Hospitals associated with this department
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+        "404":
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setHospitalsForDepartment
+      tags: [departments, hospitals]
+      summary: Replace the set of hospitals a department is associated with
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DepartmentHospitalIds"
+      responses:
+        "200":
+          description: Updated hospital associations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Hospital"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Department not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -649,6 +887,156 @@ components:
     GuideHospitalIds:
       type: object
       description: Replaces the full set of hospitals a guide is associated with.
+      required:
+        - hospitalIds
+      properties:
+        hospitalIds:
+          type: array
+          items:
+            type: integer
+    # Department Management (Capability-004).
+    #
+    # Canonical, reusable healthcare specialties. A Department carries no
+    # hospital-specific content; the many-to-many relationship to hospitals
+    # is managed separately via /departments/{id}/hospitals so a single
+    # department can be referenced from many hospital pages without
+    # duplication.
+    DepartmentStatus:
+      type: string
+      enum: [draft, published]
+    Department:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - summary
+        - overview
+        - whatItTreats
+        - commonSymptoms
+        - whenToVisit
+        - commonProcedures
+        - status
+        - verified
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        summary:
+          type: string
+        overview:
+          type: string
+        whatItTreats:
+          type: string
+        commonSymptoms:
+          type: string
+        whenToVisit:
+          type: string
+        commonProcedures:
+          type: string
+        status:
+          $ref: "#/components/schemas/DepartmentStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DepartmentInput:
+      type: object
+      required:
+        - name
+        - summary
+        - overview
+        - whatItTreats
+        - commonSymptoms
+        - whenToVisit
+        - commonProcedures
+      properties:
+        name:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        overview:
+          type: string
+          minLength: 1
+        whatItTreats:
+          type: string
+          minLength: 1
+        commonSymptoms:
+          type: string
+          minLength: 1
+        whenToVisit:
+          type: string
+          minLength: 1
+        commonProcedures:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/DepartmentStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    DepartmentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        summary:
+          type: string
+          minLength: 1
+        overview:
+          type: string
+          minLength: 1
+        whatItTreats:
+          type: string
+          minLength: 1
+        commonSymptoms:
+          type: string
+          minLength: 1
+        whenToVisit:
+          type: string
+          minLength: 1
+        commonProcedures:
+          type: string
+          minLength: 1
+        status:
+          $ref: "#/components/schemas/DepartmentStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    DepartmentHospitalIds:
+      type: object
+      description: Replaces the full set of hospitals a department is associated with.
       required:
         - hospitalIds
       properties:

@@ -5,20 +5,23 @@ import { PopularSearches } from "@/components/popular-searches";
 import { FeaturedHospitals } from "@/components/featured-hospitals";
 import { TrustSection } from "@/components/trust-section";
 import { HealthcareGuides } from "@/components/healthcare-guides";
+import { PopularDepartments } from "@/components/popular-departments";
 import { ComingSoon } from "@/components/coming-soon";
 import { Footer } from "@/components/footer";
 import { listFeaturedHospitals } from "@/lib/hospitals";
 import { listLatestPublishedGuides } from "@/lib/guides";
+import { listLatestPublishedDepartments } from "@/lib/departments";
 
 // Server Component (default — no "use client" directive). FEATURE-001:
 // Atlas Homepage Experience, extended in Capability-002 with a real
-// "Featured Hospitals" section and in Capability-003 with a real
-// "Healthcare Guides" section, both sourced from the database. Everything
-// else on this page remains placeholder content — no auth, no other real
-// business data.
+// "Featured Hospitals" section, in Capability-003 with a real "Healthcare
+// Guides" section, and in Capability-004 with a real "Popular Departments"
+// section, all sourced from the database. Everything else on this page
+// remains placeholder content — no auth, no other real business data.
 export default async function Home() {
   const featuredHospitals = await listFeaturedHospitals(4);
   const latestGuides = await listLatestPublishedGuides(3);
+  const latestDepartments = await listLatestPublishedDepartments(3);
 
   return (
     <>
@@ -40,6 +43,9 @@ export default async function Home() {
         </Container>
         <Container>
           <HealthcareGuides guides={latestGuides} />
+        </Container>
+        <Container>
+          <PopularDepartments departments={latestDepartments} />
         </Container>
         <Container>
           <ComingSoon />

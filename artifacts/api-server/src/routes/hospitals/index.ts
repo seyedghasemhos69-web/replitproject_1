@@ -9,11 +9,14 @@ import {
   ListHospitalsResponse,
   ListPublishedGuidesForHospitalParams,
   ListPublishedGuidesForHospitalResponse,
+  ListDepartmentsForHospitalParams,
+  ListDepartmentsForHospitalResponse,
   UpdateHospitalParams,
   UpdateHospitalResponse,
 } from "@workspace/api-zod";
 import { HospitalRepository } from "../../repositories/hospital.repository";
 import { GuideRepository } from "../../repositories/guide.repository";
+import { DepartmentRepository } from "../../repositories/department.repository";
 import { HospitalCreateSchema, HospitalUpdateSchema } from "../../validators/hospital";
 import { generateUniqueSlug } from "../../lib/slugify";
 
@@ -74,6 +77,25 @@ router.get("/hospitals/:id/guides/published", async (req, res): Promise<void> =>
   res.json(ListPublishedGuidesForHospitalResponse.parse(guides));
 });
 
+router.get("/hospitals/:id/departments", async (req, res): Promise<void> => {
+  const params = ListDepartmentsForHospitalParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const hospital = await HospitalRepository.findById(params.data.id);
+  if (!hospital) {
+    res.status(404).json({ error: "Hospital not found" });
+    return;
+  }
+
+  const departments = await DepartmentRepository.listByHospital(params.data.id, {
+    publishedOnly: true,
+  });
+  res.json(ListDepartmentsForHospitalResponse.parse(departments));
+});
+
 router.get("/hospitals/:id", async (req, res): Promise<void> => {
   const params = GetHospitalParams.safeParse(req.params);
   if (!params.success) {
@@ -131,6 +153,6 @@ router.delete("/hospitals/:id", async (req, res): Promise<void> => {
 
 export default router;
 
-// TODO(Capability-002+): AI, auth/permissions, search, doctors, departments,
-// OPD schedules, and file/image uploads are explicitly out of scope for
-// Capability-001 and are not implemented anywhere in this router.
+// TODO(Capability-005+): AI, auth/permissions, search, doctors, and OPD
+// schedules are explicitly out of scope for Capability-004 and are not
+// implemented anywhere in this router.

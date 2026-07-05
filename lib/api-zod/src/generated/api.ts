@@ -448,3 +448,299 @@ export const SetHospitalsForGuideResponseItem = zod.object({
 export const SetHospitalsForGuideResponse = zod.array(SetHospitalsForGuideResponseItem)
 
 
+/**
+ * @summary List published departments associated with a hospital
+ */
+export const ListDepartmentsForHospitalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListDepartmentsForHospitalResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListDepartmentsForHospitalResponse = zod.array(ListDepartmentsForHospitalResponseItem)
+
+
+/**
+ * @summary List all departments
+ */
+export const ListDepartmentsResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListDepartmentsResponse = zod.array(ListDepartmentsResponseItem)
+
+
+/**
+ * @summary Create a department
+ */
+
+
+
+
+
+
+
+
+
+export const CreateDepartmentBody = zod.object({
+  "name": zod.string().min(1),
+  "summary": zod.string().min(1),
+  "overview": zod.string().min(1),
+  "whatItTreats": zod.string().min(1),
+  "commonSymptoms": zod.string().min(1),
+  "whenToVisit": zod.string().min(1),
+  "commonProcedures": zod.string().min(1),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const CreateDepartmentResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List published departments
+ */
+export const ListPublishedDepartmentsResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPublishedDepartmentsResponse = zod.array(ListPublishedDepartmentsResponseItem)
+
+
+/**
+ * @summary Get a department by slug
+ */
+export const GetDepartmentBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetDepartmentBySlugResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a department by id
+ */
+export const GetDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDepartmentResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a department
+ */
+export const UpdateDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+
+
+
+
+export const UpdateDepartmentBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "summary": zod.string().min(1).optional(),
+  "overview": zod.string().min(1).optional(),
+  "whatItTreats": zod.string().min(1).optional(),
+  "commonSymptoms": zod.string().min(1).optional(),
+  "whenToVisit": zod.string().min(1).optional(),
+  "commonProcedures": zod.string().min(1).optional(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const UpdateDepartmentResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "summary": zod.string(),
+  "overview": zod.string(),
+  "whatItTreats": zod.string(),
+  "commonSymptoms": zod.string(),
+  "whenToVisit": zod.string(),
+  "commonProcedures": zod.string(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a department
+ */
+export const DeleteDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteDepartmentResponse = zod.void()
+
+
+/**
+ * @summary List hospitals associated with a department
+ */
+export const ListHospitalsForDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListHospitalsForDepartmentResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "hospitalType": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "country": zod.string(),
+  "address": zod.string(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "emergencyAvailable": zod.boolean(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListHospitalsForDepartmentResponse = zod.array(ListHospitalsForDepartmentResponseItem)
+
+
+/**
+ * @summary Replace the set of hospitals a department is associated with
+ */
+export const SetHospitalsForDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const SetHospitalsForDepartmentBody = zod.object({
+  "hospitalIds": zod.array(zod.number())
+}).describe('Replaces the full set of hospitals a department is associated with.')
+
+export const SetHospitalsForDepartmentResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "hospitalType": zod.string(),
+  "city": zod.string(),
+  "state": zod.string(),
+  "country": zod.string(),
+  "address": zod.string(),
+  "phone": zod.string().nullish(),
+  "website": zod.string().nullish(),
+  "emergencyAvailable": zod.boolean(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const SetHospitalsForDepartmentResponse = zod.array(SetHospitalsForDepartmentResponseItem)
+
+
