@@ -4,6 +4,7 @@ import { SearchBar } from "@/components/search-bar";
 import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
 import { EmptySearchState } from "@/components/empty-search-state";
+import { listHospitals } from "@/lib/hospitals";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -12,12 +13,12 @@ import {
   BookOpenIcon,
 } from "@/components/icons";
 
-// FEATURE-002: Universal Healthcare Search Experience. Server Component —
-// searchParams is read on the server and rendered as static HTML. This page
-// intentionally has no API calls, no database access, and no real search
-// logic: every result below is a hardcoded placeholder that establishes the
-// layout future backend search will plug into (see the summary at the
-// bottom of this file's sibling components for the resource-type shape).
+// FEATURE-002: Universal Healthcare Search Experience. Server Component.
+//
+// Capability-002 replaced the Hospitals section with real database data
+// (see lib/hospitals.ts). Every other section (OPD, Departments, Doctors,
+// Guides) intentionally remains hardcoded placeholder data — no search
+// logic/ranking exists for any of it yet, hospital or otherwise.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -30,29 +31,9 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
   };
 }
 
-// Placeholder result data per resource type. No real hospital/doctor/report
-// data — see individual TODOs below for what a real backend would supply.
-const hospitalResults = [
-  {
-    title: "AIIMS Delhi",
-    subtitle: "New Delhi",
-    meta: ["Government", "Multi-specialty"],
-    slug: "aiims-delhi",
-  },
-  {
-    title: "Apollo Hospitals Delhi",
-    subtitle: "New Delhi",
-    meta: ["Private", "Multi-specialty"],
-    slug: "apollo-hospitals-delhi",
-  },
-  {
-    title: "SMS Hospital Jaipur",
-    subtitle: "Jaipur",
-    meta: ["Government", "Multi-specialty"],
-    slug: "sms-hospital-jaipur",
-  },
-] as const;
-
+// Placeholder result data for resource types other than Hospitals. No real
+// OPD/department/doctor/guide data — see individual TODOs below for what a
+// real backend would supply once those capabilities exist.
 const opdResults = [
   {
     title: "AIIMS Delhi OPD Timings",
@@ -94,6 +75,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   const query = q?.trim() ?? "";
   const hasQuery = query.length > 0;
 
+  const hospitals = hasQuery ? await listHospitals() : [];
+
   return (
     <main className="flex min-h-screen flex-col gap-10 py-12">
       <Container className="flex flex-col items-center gap-6">
@@ -114,28 +97,29 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
             {/*
               Atlas searches across many kinds of healthcare resources, not
               just hospitals — each section below is a clearly separated
-              placeholder category so that becomes obvious immediately.
+              category. Hospitals is real data; the rest are placeholders
+              (see the comment at the top of this file).
             */}
-            <SearchResultSection
-              id="search-hospitals-heading"
-              title="Hospitals"
-              description="Hospitals matching your search."
-            >
-              {hospitalResults.map((hospital) => (
-                <SearchResultCard
-                  key={hospital.title}
-                  icon={<HospitalIcon className="size-5" />}
-                  title={hospital.title}
-                  subtitle={hospital.subtitle}
-                  meta={[...hospital.meta]}
-                  actions={[
-                    { label: "View Hospital", href: `/hospital/${hospital.slug}` },
-                    { label: "OPD Information", href: "/opd-information" },
-                    { label: "Departments", href: "/find-department" },
-                  ]}
-                />
-              ))}
-            </SearchResultSection>
+            {hospitals.length > 0 ? (
+              <SearchResultSection
+                id="search-hospitals-heading"
+                title="Hospitals"
+                description="Hospitals matching your search."
+              >
+                {hospitals.map((hospital) => (
+                  <SearchResultCard
+                    key={hospital.id}
+                    icon={<HospitalIcon className="size-5" />}
+                    title={hospital.name}
+                    subtitle={hospital.city}
+                    meta={[hospital.hospitalType]}
+                    actions={[{ label: "View Hospital", href: `/hospitals/${hospital.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            ) : (
+              <EmptySearchState />
+            )}
 
             <SearchResultSection
               id="search-opd-heading"

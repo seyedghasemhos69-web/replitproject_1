@@ -8,7 +8,7 @@ import { SearchIcon } from "./icons";
 // TODO(search-module): once hospital-specific search exists (departments,
 // doctors, OPD info scoped to this hospital), wire this up similarly to
 // the homepage SearchBar (components/search-bar.tsx) — likely its own
-// route like /hospital/[slug]/search?q=.
+// route like /hospitals/[slug]/search?q=.
 export function HospitalSearchBar() {
   return (
     <div

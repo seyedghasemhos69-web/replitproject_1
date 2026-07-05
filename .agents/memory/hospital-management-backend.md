@@ -32,3 +32,9 @@ fetches inside Next.js would need the internal proxy origin instead.
 **Why:** `/api` and `/atlas-next/` are sibling top-level prefixes routed by
 the same proxy, not nested — the frontend's base path has no bearing on
 how it reaches sibling artifacts.
+
+**Testing/curl gotcha:** `atlas-web` is mounted at `/` and `atlas-next` at
+`/atlas-next/` (path-based routing, most-specific-first). A bare
+`curl localhost:80/<route>` silently hits `atlas-web`'s catch-all instead of
+`atlas-next` and returns its `index.html` — always test atlas-next routes as
+`localhost:80/atlas-next/<route>`.

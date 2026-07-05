@@ -16,7 +16,7 @@ import {
 function buildHospitalQuickActions(slug: string) {
   return [
     {
-      href: `/hospital/${slug}/opd`,
+      href: `/hospitals/${slug}/opd`,
       title: "OPD Information",
       description: "Timings and how outpatient registration works.",
       icon: <ClipboardIcon className="size-5" />,

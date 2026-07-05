@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/container";
 import { HospitalHeader } from "@/components/hospital-header";
 import { HospitalSearchBar } from "@/components/hospital-search-bar";
@@ -8,6 +9,7 @@ import { SearchResultCard } from "@/components/search-result-card";
 import { FacilityCard } from "@/components/facility-card";
 import { FaqItem } from "@/components/faq-item";
 import { GuideCard } from "@/components/guide-card";
+import { getHospitalBySlug } from "@/lib/hospitals";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -25,21 +27,45 @@ import {
   AccessibilityIcon,
 } from "@/components/icons";
 
-// FEATURE-003: Hospital Profile Experience. Server Component — a fixed,
-// clearly-placeholder hospital profile rendered for any slug. No real
-// hospital data, API calls, or database access: this establishes the page
-// layout and reusable components a future hospital data source will plug
-// into (see the summary of architectural decisions delivered alongside
-// this feature).
+// FEATURE-003: Hospital Profile Experience. Server Component.
+//
+// Capability-002 connected the header (name/city/type/verified badge/last
+// verified date) to real Hospital data via lib/hospitals.ts. Everything
+// below the header — departments, doctors, OPD info, facilities, guides,
+// FAQs, related hospitals — remains placeholder content by design; those
+// entities don't exist yet (see the summary of future integration points).
 type HospitalPageProps = {
   params: Promise<{ slug: string }>;
 };
 
+function formatLastVerified(lastVerifiedAt: string | null): string {
+  if (!lastVerifiedAt) {
+    return "Not yet verified";
+  }
+  return new Date(lastVerifiedAt).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+}
+
 export async function generateMetadata({ params }: HospitalPageProps): Promise<Metadata> {
   const { slug } = await params;
-  return {
-    title: `Hospital Profile (${slug}) — Atlas`,
-  };
+
+  try {
+    const hospital = await getHospitalBySlug(slug);
+    if (!hospital) {
+      return { title: "Hospital Not Found — Atlas" };
+    }
+    return {
+      title: `${hospital.name} | Atlas`,
+      description: `Find hospital information, OPD details, and more for ${hospital.name} in ${hospital.city} on Atlas.`,
+    };
+  } catch {
+    // Metadata generation must never throw — fall back to a generic title
+    // and let the page body's own error handling surface the real error.
+    return { title: "Hospital — Atlas" };
+  }
 }
 
 const departments = [
@@ -121,15 +147,21 @@ const relatedHospitals = [
 
 export default async function HospitalPage({ params }: HospitalPageProps) {
   const { slug } = await params;
+  const hospital = await getHospitalBySlug(slug);
+
+  if (!hospital) {
+    notFound();
+  }
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
       <Container className="flex flex-col gap-6">
         <HospitalHeader
-          name="Hospital Name Placeholder"
-          city="City Placeholder"
-          type="Multi-specialty"
-          lastUpdated="Placeholder — not yet connected to live data"
+          name={hospital.name}
+          city={hospital.city}
+          type={hospital.hospitalType}
+          verified={hospital.verified}
+          lastVerified={formatLastVerified(hospital.lastVerifiedAt ?? null)}
         />
         <HospitalSearchBar />
       </Container>
@@ -165,7 +197,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           <SearchResultCard
             icon={<AlertTriangleIcon className="size-5" />}
             title="Emergency 24×7"
-            subtitle="Placeholder status."
+            subtitle={hospital.emergencyAvailable ? "Available at this hospital." : "Not available."}
           />
           <SearchResultCard
             icon={<CalendarIcon className="size-5" />}
@@ -175,8 +207,8 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           />
           <SearchResultCard
             icon={<ClockIcon className="size-5" />}
-            title="Last Updated"
-            subtitle="Placeholder — not yet connected to live data."
+            title="Last Verified"
+            subtitle={formatLastVerified(hospital.lastVerifiedAt ?? null)}
           />
         </SearchResultSection>
       </Container>
@@ -320,13 +352,13 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           title="Related Hospitals"
           description="Other hospitals you might want to look at."
         >
-          {relatedHospitals.map((hospital) => (
+          {relatedHospitals.map((related) => (
             <SearchResultCard
-              key={hospital.title}
+              key={related.title}
               icon={<HospitalIcon className="size-5" />}
-              title={hospital.title}
-              subtitle={hospital.subtitle}
-              actions={[{ label: "View Hospital", href: `/hospital/${hospital.slug}` }]}
+              title={related.title}
+              subtitle={related.subtitle}
+              actions={[{ label: "View Hospital", href: `/hospitals/${related.slug}` }]}
             />
           ))}
         </SearchResultSection>

@@ -7,18 +7,25 @@ import { VerifiedBadge } from "./verified-badge";
 // heading — reusable for future hospital sub-pages beyond OPD.
 export function HospitalSubpageHeader({
   hospitalName,
+  location,
   pageTitle,
   lastUpdated,
+  verified = false,
 }: {
   hospitalName: string;
+  location?: string;
   pageTitle: string;
   lastUpdated: string;
+  verified?: boolean;
 }) {
   return (
     <header className="flex flex-col gap-3">
-      <VerifiedBadge />
+      {verified ? <VerifiedBadge /> : null}
       <div className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-muted-foreground">{hospitalName}</p>
+        <p className="text-sm font-medium text-muted-foreground">
+          {hospitalName}
+          {location ? ` · ${location}` : ""}
+        </p>
         <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{pageTitle}</h1>
       </div>
       <p className="text-sm text-muted-foreground">Last updated: {lastUpdated}</p>

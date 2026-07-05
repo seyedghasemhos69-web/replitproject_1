@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Container } from "@/components/container";
 import { Breadcrumb } from "@/components/breadcrumb";
 import { HospitalSubpageHeader } from "@/components/hospital-subpage-header";
@@ -9,27 +10,32 @@ import { OpdScheduleCard } from "@/components/opd-schedule-card";
 import { ChecklistCard } from "@/components/checklist-card";
 import { GuideCard } from "@/components/guide-card";
 import { FaqItem } from "@/components/faq-item";
-import {
-  ClipboardIcon,
-  ClockIcon,
-  CalendarIcon,
-  SparklesIcon,
-} from "@/components/icons";
+import { getHospitalBySlug } from "@/lib/hospitals";
+import { ClipboardIcon, ClockIcon, CalendarIcon, SparklesIcon } from "@/components/icons";
 
-// FEATURE-004: Hospital OPD Experience. Server Component — a dedicated,
-// clearly-placeholder OPD information page nested under a hospital's
-// profile route. No real hospital/OPD data, API calls, or database access:
-// this establishes layout and reusable components a future OPD data source
-// will plug into.
+// FEATURE-004: Hospital OPD Experience. Server Component.
+//
+// Capability-002 connected the header (hospital name + location, via
+// breadcrumb and HospitalSubpageHeader) to real Hospital data using the
+// same lib/hospitals.ts lookup as the hospital profile page. Everything
+// else on this page — OPD status, schedules, documents, guides, FAQs —
+// remains placeholder content; no real OPD data source exists yet.
 type HospitalOpdPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({ params }: HospitalOpdPageProps): Promise<Metadata> {
   const { slug } = await params;
-  return {
-    title: `OPD Information (${slug}) — Atlas`,
-  };
+
+  try {
+    const hospital = await getHospitalBySlug(slug);
+    if (!hospital) {
+      return { title: "Hospital Not Found — Atlas" };
+    }
+    return { title: `OPD Information — ${hospital.name} | Atlas` };
+  } catch {
+    return { title: "OPD Information — Atlas" };
+  }
 }
 
 const generalOpdInfo = [
@@ -106,6 +112,11 @@ const relatedGuides = [
 
 export default async function HospitalOpdPage({ params }: HospitalOpdPageProps) {
   const { slug } = await params;
+  const hospital = await getHospitalBySlug(slug);
+
+  if (!hospital) {
+    notFound();
+  }
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -114,14 +125,15 @@ export default async function HospitalOpdPage({ params }: HospitalOpdPageProps) 
           items={[
             { label: "Home", href: "/" },
             { label: "Hospitals", href: "/find-hospital" },
-            { label: "Hospital Name Placeholder", href: `/hospital/${slug}` },
+            { label: hospital.name, href: `/hospitals/${slug}` },
             { label: "OPD Information" },
           ]}
         />
         <HospitalSubpageHeader
-          hospitalName="Hospital Name Placeholder"
+          hospitalName={hospital.name}
+          location={hospital.city}
           pageTitle="OPD Information"
-          lastUpdated="Placeholder — not yet connected to live data"
+          lastUpdated="Placeholder — not yet connected to live OPD data"
         />
       </Container>
 
