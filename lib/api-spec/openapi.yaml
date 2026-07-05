@@ -20,6 +20,8 @@ tags:
     description: Facility management operations
   - name: medical-knowledge
     description: Medical Knowledge management operations
+  - name: doctors
+    description: Doctor management operations
 paths:
   /healthz:
     get:
@@ -1160,6 +1162,262 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/{id}/doctors:
+    get:
+      operationId: listDoctorsForHospital
+      tags: [hospitals, doctors]
+      summary: List published doctors affiliated with a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published doctors affiliated with this hospital
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliatedDoctor"
+  /departments/{id}/doctors:
+    get:
+      operationId: listDoctorsForDepartment
+      tags: [departments, doctors]
+      summary: List published doctors affiliated with a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published doctors affiliated with this department
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AffiliatedDoctor"
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      summary: List all doctors
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+    post:
+      operationId: createDoctor
+      tags: [doctors]
+      summary: Create a doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /doctors/published:
+    get:
+      operationId: listPublishedDoctors
+      tags: [doctors]
+      summary: List published doctors
+      responses:
+        "200":
+          description: Published doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+  /doctors/slug/{slug}:
+    get:
+      operationId: getDoctorBySlug
+      tags: [doctors]
+      summary: Get a doctor by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Doctor found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [doctors]
+      summary: Get a doctor by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Doctor found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateDoctor
+      tags: [doctors]
+      summary: Update a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteDoctor
+      tags: [doctors]
+      summary: Delete a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /doctors/{id}/affiliations:
+    get:
+      operationId: listAffiliationsForDoctor
+      tags: [doctors]
+      summary: List a doctor's hospital/department affiliations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Affiliations for this doctor
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorAffiliation"
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setAffiliationsForDoctor
+      tags: [doctors]
+      summary: Replace the full set of a doctor's hospital/department affiliations
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetDoctorAffiliationsBody"
+      responses:
+        "200":
+          description: Updated affiliations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorAffiliation"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -1868,3 +2126,258 @@ components:
           type: array
           items:
             type: integer
+    # Doctor Management (Capability-008).
+    #
+    # A Doctor is a canonical, standalone entity — NOT owned by a Hospital
+    # and NOT owned by a Department. A doctor's practice context (which
+    # hospital, which department, designation there, primary affiliation)
+    # is modeled separately via the DoctorAffiliation join entity so the
+    # same doctor can be referenced from multiple hospital/department pages
+    # without duplication. Explicitly out of scope: OPD schedules,
+    # appointment booking, ratings/reviews, consultation fees, and contact
+    # details (phone/email).
+    DoctorStatus:
+      type: string
+      enum: [draft, published]
+    Doctor:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - qualification
+        - designation
+        - shortBio
+        - languages
+        - experienceYears
+        - status
+        - verified
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        qualification:
+          type: string
+        designation:
+          type: string
+        shortBio:
+          type: string
+        languages:
+          type: string
+        experienceYears:
+          type: integer
+        status:
+          $ref: "#/components/schemas/DoctorStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DoctorInput:
+      type: object
+      required:
+        - name
+        - qualification
+        - designation
+        - shortBio
+        - languages
+        - experienceYears
+      properties:
+        name:
+          type: string
+          minLength: 1
+        qualification:
+          type: string
+          minLength: 1
+        designation:
+          type: string
+          minLength: 1
+        shortBio:
+          type: string
+          minLength: 1
+        languages:
+          type: string
+          minLength: 1
+        experienceYears:
+          type: integer
+          minimum: 0
+        status:
+          $ref: "#/components/schemas/DoctorStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    DoctorUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        qualification:
+          type: string
+          minLength: 1
+        designation:
+          type: string
+          minLength: 1
+        shortBio:
+          type: string
+          minLength: 1
+        languages:
+          type: string
+          minLength: 1
+        experienceYears:
+          type: integer
+          minimum: 0
+        status:
+          $ref: "#/components/schemas/DoctorStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    # A single hospital/department affiliation for a doctor, enriched with
+    # display-friendly hospital/department names so admin and public pages
+    # don't need extra round-trips. departmentId/departmentName are null
+    # when a doctor is affiliated with a hospital but not a specific
+    # department.
+    DoctorAffiliation:
+      type: object
+      required:
+        - id
+        - doctorId
+        - hospitalId
+        - hospitalName
+        - hospitalSlug
+        - designation
+        - isPrimary
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        hospitalId:
+          type: integer
+        hospitalName:
+          type: string
+        hospitalSlug:
+          type: string
+        departmentId:
+          type: ["integer", "null"]
+        departmentName:
+          type: ["string", "null"]
+        designation:
+          type: string
+        isPrimary:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    DoctorAffiliationInput:
+      type: object
+      required:
+        - hospitalId
+        - designation
+        - isPrimary
+      properties:
+        hospitalId:
+          type: integer
+        departmentId:
+          type: ["integer", "null"]
+        designation:
+          type: string
+          minLength: 1
+        isPrimary:
+          type: boolean
+    SetDoctorAffiliationsBody:
+      type: object
+      description: Replaces the full set of a doctor's hospital/department affiliations.
+      required:
+        - affiliations
+      properties:
+        affiliations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DoctorAffiliationInput"
+    # Doctor entry enriched with the affiliation context relevant to the
+    # hospital/department page it is being listed on (that affiliation's
+    # designation, and the hospital/department involved) — used by
+    # /hospitals/{id}/doctors and /departments/{id}/doctors so those pages
+    # can render a doctor card without a second lookup.
+    AffiliatedDoctor:
+      type: object
+      required:
+        - id
+        - slug
+        - name
+        - qualification
+        - shortBio
+        - languages
+        - experienceYears
+        - verified
+        - affiliationDesignation
+        - isPrimary
+        - hospitalId
+        - hospitalName
+        - hospitalSlug
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        name:
+          type: string
+        qualification:
+          type: string
+        shortBio:
+          type: string
+        languages:
+          type: string
+        experienceYears:
+          type: integer
+        verified:
+          type: boolean
+        affiliationDesignation:
+          type: string
+        isPrimary:
+          type: boolean
+        hospitalId:
+          type: integer
+        hospitalName:
+          type: string
+        hospitalSlug:
+          type: string
+        departmentId:
+          type: ["integer", "null"]
+        departmentName:
+          type: ["string", "null"]
+        departmentSlug:
+          type: ["string", "null"]

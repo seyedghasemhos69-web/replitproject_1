@@ -6,11 +6,18 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from './affiliatedDoctor';
 export * from './department';
 export * from './departmentHospitalIds';
 export * from './departmentInput';
 export * from './departmentStatus';
 export * from './departmentUpdate';
+export * from './doctor';
+export * from './doctorAffiliation';
+export * from './doctorAffiliationInput';
+export * from './doctorInput';
+export * from './doctorStatus';
+export * from './doctorUpdate';
 export * from './errorResponse';
 export * from './facility';
 export * from './facilityHospitalIds';
@@ -33,3 +40,4 @@ export * from './medicalKnowledgeGuideIds';
 export * from './medicalKnowledgeInput';
 export * from './medicalKnowledgeStatus';
 export * from './medicalKnowledgeUpdate';
+export * from './setDoctorAffiliationsBody';

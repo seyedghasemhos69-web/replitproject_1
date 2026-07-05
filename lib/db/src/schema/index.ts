@@ -26,12 +26,15 @@ export * from "./hospital-facilities";
 export * from "./medical-knowledge";
 export * from "./medical-knowledge-departments";
 export * from "./medical-knowledge-guides";
+export * from "./doctors";
+export * from "./doctor-affiliations";
 
-// TODO(Capability-007+): doctors and OPD schedules will be separate tables
-// here, each referencing hospitalsTable.id (and, for doctors, likely
-// departmentsTable.id) via a foreign key. Do not fold them into the
-// hospitals or departments tables. A future canonical Procedure/Service
-// entity (MRI, CT Scan, Dialysis, etc.) should follow the same
-// entity+join-table pattern as facilities/departments, not be folded into
-// the Facility entity. Medical Knowledge (Capability-006) is intentionally
-// independent of Hospital — do not add a hospital relationship to it.
+// TODO(Capability-009+): OPD schedules will be a separate table
+// referencing doctorAffiliationsTable.id (a schedule belongs to a specific
+// doctor+hospital+department combination, not to the Doctor entity
+// directly). Do not fold OPD schedule data into doctors or
+// doctor_affiliations. A future canonical Procedure/Service entity (MRI,
+// CT Scan, Dialysis, etc.) should follow the same entity+join-table
+// pattern as facilities/departments, not be folded into the Facility
+// entity. Medical Knowledge (Capability-006) is intentionally independent
+// of Hospital — do not add a hospital relationship to it.

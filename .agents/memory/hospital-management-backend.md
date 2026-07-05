@@ -60,3 +60,18 @@ scope). The repository simply repeats the
 nothing else about the template changes. Don't assume every entity needs a
 Hospital link or every capability needs homepage/hospital-page
 integration — check the spec's integration scope before wiring those in.
+
+**Template also scales to standalone entities connected via a reusable join
+with its own attributes:** Doctor Management (Capability-008) made Doctor a
+standalone entity (no owning parent), connected to Hospital/Department via a
+`DoctorAffiliation` join that itself carries attributes (designation at that
+hospital, isPrimary) rather than being a plain many-to-many pivot. Pattern
+used: a `set<Join>For<Entity>`/`list<Join>For<Entity>` pair like the
+Medical-Knowledge case, PLUS enriched "reverse" list endpoints
+(`/hospitals/{id}/doctors`, `/departments/{id}/doctors`) that return the
+entity fields flattened together with that specific affiliation's fields
+(designation, isPrimary, other-side name/slug) in one response shape — so
+page components never need a second round-trip or client-side join. The
+admin UI for this shape needs a repeatable row editor (hospital + optional
+department + designation + isPrimary per row) instead of a simple checkbox
+list, since each affiliation carries more than an on/off relationship.

@@ -9,6 +9,7 @@ import { listPublishedGuides } from "@/lib/guides";
 import { listPublishedDepartments } from "@/lib/departments";
 import { listPublishedFacilities } from "@/lib/facilities";
 import { listPublishedMedicalKnowledge } from "@/lib/medical-knowledge";
+import { listPublishedDoctors } from "@/lib/doctors";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -33,8 +34,12 @@ import {
 // with real published Medical Knowledge data (see lib/medical-knowledge.ts),
 // matched the same way on name/summary/knowledgeType — this is the ONLY
 // integration point for Medical Knowledge (no Homepage or Hospital-page
-// integration by design). OPD and Doctors intentionally remain hardcoded
-// placeholder data — no real entities exist for them yet.
+// integration by design). Capability-008 replaced the Doctor Directory
+// section with real published Doctor data (see lib/doctors.ts), matched
+// the same way on name/qualification/languages. Doctors intentionally do
+// NOT appear on the Homepage — search, hospital pages, department pages,
+// and their own public page are the only integration points. OPD remains
+// hardcoded placeholder data — no real entity exists for it yet.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -103,6 +108,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       entry.name.toLowerCase().includes(normalizedQuery) ||
       entry.summary.toLowerCase().includes(normalizedQuery) ||
       entry.knowledgeType.toLowerCase().includes(normalizedQuery),
+  );
+
+  const doctors = hasQuery ? await listPublishedDoctors() : [];
+  const matchedDoctors = doctors.filter(
+    (doctor) =>
+      doctor.name.toLowerCase().includes(normalizedQuery) ||
+      doctor.qualification.toLowerCase().includes(normalizedQuery) ||
+      doctor.languages.toLowerCase().includes(normalizedQuery),
   );
 
   return (
@@ -182,26 +195,24 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               </SearchResultSection>
             )}
 
-            <SearchResultSection
-              id="search-doctors-heading"
-              title="Doctor Directory"
-              description="Doctor profiles related to your search."
-            >
-              {/*
-                TODO(data-integrity): doctor information must only ever be
-                displayed once it is sourced from verified hospital data.
-                No fake doctor names/specializations are used here —
-                generic profile placeholders only, on purpose.
-              */}
-              {[1, 2, 3].map((placeholder) => (
-                <SearchResultCard
-                  key={placeholder}
-                  icon={<UserIcon className="size-5" />}
-                  title="Doctor Profile Placeholder"
-                  subtitle="Doctor details will appear here once sourced from verified hospital data."
-                />
-              ))}
-            </SearchResultSection>
+            {matchedDoctors.length > 0 && (
+              <SearchResultSection
+                id="search-doctors-heading"
+                title="Doctor Directory"
+                description="Doctors matching your search."
+              >
+                {matchedDoctors.map((doctor) => (
+                  <SearchResultCard
+                    key={doctor.id}
+                    icon={<UserIcon className="size-5" />}
+                    title={doctor.name}
+                    subtitle={doctor.qualification}
+                    meta={[doctor.designation]}
+                    actions={[{ label: "View Profile", href: `/doctors/${doctor.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
 
             {matchedGuides.length > 0 && (
               <SearchResultSection

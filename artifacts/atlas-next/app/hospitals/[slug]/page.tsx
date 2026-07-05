@@ -14,6 +14,7 @@ import { getHospitalBySlug } from "@/lib/hospitals";
 import { listPublishedGuidesForHospital } from "@/lib/guides";
 import { listPublishedDepartmentsForHospital } from "@/lib/departments";
 import { listPublishedFacilitiesForHospital } from "@/lib/facilities";
+import { listPublishedDoctorsForHospital } from "@/lib/doctors";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -166,6 +167,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
   const hospitalGuides = await listPublishedGuidesForHospital(hospital.id);
   const hospitalDepartments = await listPublishedDepartmentsForHospital(hospital.id);
   const hospitalFacilities = await listPublishedFacilitiesForHospital(hospital.id);
+  const hospitalDoctors = await listPublishedDoctorsForHospital(hospital.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -275,22 +277,24 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
         <SearchResultSection
           id="hospital-doctors-heading"
           title="Doctor Directory"
-          description="Doctor profiles for this hospital."
+          description="Doctors affiliated with this hospital."
         >
-          {/*
-            TODO(data-integrity): doctor information must only ever be
-            displayed once it is sourced from verified hospital data. No
-            fake doctor names/specializations are used here — generic
-            profile placeholders only, on purpose.
-          */}
-          {[1, 2, 3].map((placeholder) => (
-            <SearchResultCard
-              key={placeholder}
-              icon={<UserIcon className="size-5" />}
-              title="Doctor Profile Placeholder"
-              subtitle="Doctor details will appear here once sourced from verified hospital data."
-            />
-          ))}
+          {hospitalDoctors.length > 0 ? (
+            hospitalDoctors.map((doctor) => (
+              <SearchResultCard
+                key={doctor.id}
+                icon={<UserIcon className="size-5" />}
+                title={doctor.name}
+                subtitle={`${doctor.qualification} · ${doctor.affiliationDesignation}`}
+                meta={doctor.departmentName ? [doctor.departmentName] : undefined}
+                actions={[{ label: "View Profile", href: `/doctors/${doctor.slug}` }]}
+              />
+            ))
+          ) : (
+            <p className="text-muted-foreground">
+              No doctors are listed for this hospital yet.
+            </p>
+          )}
         </SearchResultSection>
       </Container>
 

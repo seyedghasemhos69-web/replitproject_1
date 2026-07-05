@@ -6,8 +6,9 @@ import { EntityHeader } from "@/components/entity-header";
 import { EntitySection } from "@/components/entity-section";
 import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
-import { HospitalIcon, BookOpenIcon } from "@/components/icons";
+import { HospitalIcon, BookOpenIcon, UserIcon } from "@/components/icons";
 import { getPublishedDepartmentBySlug, listHospitalsForDepartment } from "@/lib/departments";
+import { listPublishedDoctorsForDepartment } from "@/lib/doctors";
 import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/lib/seo";
 
 // Capability-004: Public Department page. Server Component.
@@ -45,6 +46,7 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
   }
 
   const relatedHospitals = await listHospitalsForDepartment(department.id);
+  const departmentDoctors = await listPublishedDoctorsForDepartment(department.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -120,6 +122,27 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
           )}
         </SearchResultSection>
       </Container>
+
+      {departmentDoctors.length > 0 && (
+        <Container>
+          <SearchResultSection
+            id="department-doctors-heading"
+            title="Doctors"
+            description="Doctors affiliated with this department."
+          >
+            {departmentDoctors.map((doctor) => (
+              <SearchResultCard
+                key={doctor.id}
+                icon={<UserIcon className="size-5" />}
+                title={doctor.name}
+                subtitle={`${doctor.qualification} · ${doctor.affiliationDesignation}`}
+                meta={[doctor.hospitalName]}
+                actions={[{ label: "View Profile", href: `/doctors/${doctor.slug}` }]}
+              />
+            ))}
+          </SearchResultSection>
+        </Container>
+      )}
 
       <Container>
         <Link

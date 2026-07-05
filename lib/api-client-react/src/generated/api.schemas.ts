@@ -416,3 +416,132 @@ export interface MedicalKnowledgeGuideIds {
   guideIds: number[];
 }
 
+export type DoctorStatus = typeof DoctorStatus[keyof typeof DoctorStatus];
+
+
+export const DoctorStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface Doctor {
+  id: number;
+  slug: string;
+  name: string;
+  qualification: string;
+  designation: string;
+  shortBio: string;
+  languages: string;
+  experienceYears: number;
+  status: DoctorStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DoctorInput {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  qualification: string;
+  /** @minLength 1 */
+  designation: string;
+  /** @minLength 1 */
+  shortBio: string;
+  /** @minLength 1 */
+  languages: string;
+  /** @minimum 0 */
+  experienceYears: number;
+  status?: DoctorStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface DoctorUpdate {
+  /** @minLength 1 */
+  name?: string;
+  /** @minLength 1 */
+  qualification?: string;
+  /** @minLength 1 */
+  designation?: string;
+  /** @minLength 1 */
+  shortBio?: string;
+  /** @minLength 1 */
+  languages?: string;
+  /** @minimum 0 */
+  experienceYears?: number;
+  status?: DoctorStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface DoctorAffiliation {
+  id: number;
+  doctorId: number;
+  hospitalId: number;
+  hospitalName: string;
+  hospitalSlug: string;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  departmentName?: string | null;
+  designation: string;
+  isPrimary: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DoctorAffiliationInput {
+  hospitalId: number;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @minLength 1 */
+  designation: string;
+  isPrimary: boolean;
+}
+
+/**
+ * Replaces the full set of a doctor's hospital/department affiliations.
+ */
+export interface SetDoctorAffiliationsBody {
+  affiliations: DoctorAffiliationInput[];
+}
+
+export interface AffiliatedDoctor {
+  id: number;
+  slug: string;
+  name: string;
+  qualification: string;
+  shortBio: string;
+  languages: string;
+  experienceYears: number;
+  verified: boolean;
+  affiliationDesignation: string;
+  isPrimary: boolean;
+  hospitalId: number;
+  hospitalName: string;
+  hospitalSlug: string;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  departmentName?: string | null;
+  /** @nullable */
+  departmentSlug?: string | null;
+}
+

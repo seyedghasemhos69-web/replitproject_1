@@ -1338,3 +1338,319 @@ export const SetGuidesForKnowledgeResponseItem = zod.object({
 export const SetGuidesForKnowledgeResponse = zod.array(SetGuidesForKnowledgeResponseItem)
 
 
+/**
+ * @summary List published doctors affiliated with a hospital
+ */
+export const ListDoctorsForHospitalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListDoctorsForHospitalResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "verified": zod.boolean(),
+  "affiliationDesignation": zod.string(),
+  "isPrimary": zod.boolean(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish()
+})
+export const ListDoctorsForHospitalResponse = zod.array(ListDoctorsForHospitalResponseItem)
+
+
+/**
+ * @summary List published doctors affiliated with a department
+ */
+export const ListDoctorsForDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListDoctorsForDepartmentResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "verified": zod.boolean(),
+  "affiliationDesignation": zod.string(),
+  "isPrimary": zod.boolean(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish()
+})
+export const ListDoctorsForDepartmentResponse = zod.array(ListDoctorsForDepartmentResponseItem)
+
+
+/**
+ * @summary List all doctors
+ */
+export const ListDoctorsResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "designation": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListDoctorsResponse = zod.array(ListDoctorsResponseItem)
+
+
+/**
+ * @summary Create a doctor
+ */
+
+
+
+
+
+export const createDoctorBodyExperienceYearsMin = 0;
+
+
+
+export const CreateDoctorBody = zod.object({
+  "name": zod.string().min(1),
+  "qualification": zod.string().min(1),
+  "designation": zod.string().min(1),
+  "shortBio": zod.string().min(1),
+  "languages": zod.string().min(1),
+  "experienceYears": zod.number().min(createDoctorBodyExperienceYearsMin),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const CreateDoctorResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "designation": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary List published doctors
+ */
+export const ListPublishedDoctorsResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "designation": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListPublishedDoctorsResponse = zod.array(ListPublishedDoctorsResponseItem)
+
+
+/**
+ * @summary Get a doctor by slug
+ */
+export const GetDoctorBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const GetDoctorBySlugResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "designation": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a doctor by id
+ */
+export const GetDoctorParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetDoctorResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "designation": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a doctor
+ */
+export const UpdateDoctorParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+
+
+export const updateDoctorBodyExperienceYearsMin = 0;
+
+
+
+export const UpdateDoctorBody = zod.object({
+  "name": zod.string().min(1).optional(),
+  "qualification": zod.string().min(1).optional(),
+  "designation": zod.string().min(1).optional(),
+  "shortBio": zod.string().min(1).optional(),
+  "languages": zod.string().min(1).optional(),
+  "experienceYears": zod.number().min(updateDoctorBodyExperienceYearsMin).optional(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const UpdateDoctorResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "name": zod.string(),
+  "qualification": zod.string(),
+  "designation": zod.string(),
+  "shortBio": zod.string(),
+  "languages": zod.string(),
+  "experienceYears": zod.number(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a doctor
+ */
+export const DeleteDoctorParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteDoctorResponse = zod.void()
+
+
+/**
+ * @summary List a doctor's hospital/department affiliations
+ */
+export const ListAffiliationsForDoctorParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListAffiliationsForDoctorResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "designation": zod.string(),
+  "isPrimary": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListAffiliationsForDoctorResponse = zod.array(ListAffiliationsForDoctorResponseItem)
+
+
+/**
+ * @summary Replace the full set of a doctor's hospital/department affiliations
+ */
+export const SetAffiliationsForDoctorParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const SetAffiliationsForDoctorBody = zod.object({
+  "affiliations": zod.array(zod.object({
+  "hospitalId": zod.number(),
+  "departmentId": zod.number().nullish(),
+  "designation": zod.string().min(1),
+  "isPrimary": zod.boolean()
+}))
+}).describe('Replaces the full set of a doctor\'s hospital\/department affiliations.')
+
+export const SetAffiliationsForDoctorResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "designation": zod.string(),
+  "isPrimary": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const SetAffiliationsForDoctorResponse = zod.array(SetAffiliationsForDoctorResponseItem)
+
+
