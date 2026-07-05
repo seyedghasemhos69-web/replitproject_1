@@ -6,9 +6,10 @@ import { EntityHeader } from "@/components/entity-header";
 import { EntitySection } from "@/components/entity-section";
 import { SearchResultSection } from "@/components/search-result-section";
 import { SearchResultCard } from "@/components/search-result-card";
-import { HospitalIcon, BookOpenIcon, UserIcon } from "@/components/icons";
+import { HospitalIcon, BookOpenIcon, UserIcon, ClockIcon } from "@/components/icons";
 import { getPublishedDepartmentBySlug, listHospitalsForDepartment } from "@/lib/departments";
 import { listPublishedDoctorsForDepartment } from "@/lib/doctors";
+import { listPublishedOpdSchedulesForDepartment } from "@/lib/opd-schedules";
 import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/lib/seo";
 
 // Capability-004: Public Department page. Server Component.
@@ -47,6 +48,7 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
 
   const relatedHospitals = await listHospitalsForDepartment(department.id);
   const departmentDoctors = await listPublishedDoctorsForDepartment(department.id);
+  const departmentOpdSchedules = await listPublishedOpdSchedulesForDepartment(department.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -138,6 +140,31 @@ export default async function DepartmentPage({ params }: DepartmentPageProps) {
                 subtitle={`${doctor.qualification} · ${doctor.affiliationDesignation}`}
                 meta={[doctor.hospitalName]}
                 actions={[{ label: "View Profile", href: `/doctors/${doctor.slug}` }]}
+              />
+            ))}
+          </SearchResultSection>
+        </Container>
+      )}
+
+      {departmentOpdSchedules.length > 0 && (
+        <Container>
+          <SearchResultSection
+            id="department-opd-heading"
+            title="OPD Information"
+            description="Outpatient department timings and registration guidance for this department."
+          >
+            {departmentOpdSchedules.map((schedule) => (
+              <SearchResultCard
+                key={schedule.id}
+                icon={<ClockIcon className="size-5" />}
+                title={schedule.title}
+                subtitle={
+                  schedule.registrationRequired
+                    ? "Registration required."
+                    : "No registration required."
+                }
+                meta={[schedule.hospitalName]}
+                actions={[{ label: "View Schedule", href: `/opd-schedules/${schedule.slug}` }]}
               />
             ))}
           </SearchResultSection>

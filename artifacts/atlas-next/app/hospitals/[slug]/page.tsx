@@ -15,6 +15,7 @@ import { listPublishedGuidesForHospital } from "@/lib/guides";
 import { listPublishedDepartmentsForHospital } from "@/lib/departments";
 import { listPublishedFacilitiesForHospital } from "@/lib/facilities";
 import { listPublishedDoctorsForHospital } from "@/lib/doctors";
+import { listPublishedOpdSchedulesForHospital } from "@/lib/opd-schedules";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -45,14 +46,16 @@ import { formatDate } from "@/lib/format-date";
 // cards below when the hospital has no linked departments). Capability-005
 // connected the "Facilities" section to real published Facility data for
 // this hospital via lib/facilities.ts (falls back to the placeholder icon
-// grid below when the hospital has no linked facilities). Everything else
-// below the header — doctors, OPD info, FAQs, related hospitals — remains
-// placeholder content by design; those entities don't exist yet (see the
-// summary of future integration points).
+// grid below when the hospital has no linked facilities). Capability-009
+// connected the "OPD Information" section to real published OPD Schedule
+// data for this hospital via lib/opd-schedules.ts (hides the section
+// entirely when the hospital has no published schedules). Everything else
+// below the header — FAQs, related hospitals — remains placeholder content
+// by design; those entities don't exist yet (see the summary of future
+// integration points).
 type HospitalPageProps = {
   params: Promise<{ slug: string }>;
 };
-
 
 export async function generateMetadata({ params }: HospitalPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -80,12 +83,6 @@ const placeholderDepartments = [
   { title: "Neurology", subtitle: "Brain, spine, and nervous system care." },
   { title: "Orthopedics", subtitle: "Bones, joints, and musculoskeletal care." },
   { title: "Pediatrics", subtitle: "Care for infants, children, and adolescents." },
-] as const;
-
-const opdInfo = [
-  { title: "General OPD Timing", subtitle: "Placeholder — not yet sourced from this hospital." },
-  { title: "Registration Timing", subtitle: "Placeholder — not yet sourced from this hospital." },
-  { title: "Appointment Method", subtitle: "Placeholder — not yet sourced from this hospital." },
 ] as const;
 
 // Placeholder facilities, shown only when this hospital has no real linked
@@ -168,6 +165,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
   const hospitalDepartments = await listPublishedDepartmentsForHospital(hospital.id);
   const hospitalFacilities = await listPublishedFacilitiesForHospital(hospital.id);
   const hospitalDoctors = await listPublishedDoctorsForHospital(hospital.id);
+  const hospitalOpdSchedules = await listPublishedOpdSchedulesForHospital(hospital.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -193,8 +191,8 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           </h2>
           <p className="mt-3 max-w-2xl text-muted-foreground">
             This is a placeholder overview for this hospital. Once verified hospital data is
-            available, this section will describe the hospital's services, specialties, and
-            general information.
+            available, this section will describe the hospital's services, specialties, and general
+            information.
           </p>
         </section>
       </Container>
@@ -213,7 +211,9 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
           <SearchResultCard
             icon={<AlertTriangleIcon className="size-5" />}
             title="Emergency 24×7"
-            subtitle={hospital.emergencyAvailable ? "Available at this hospital." : "Not available."}
+            subtitle={
+              hospital.emergencyAvailable ? "Available at this hospital." : "Not available."
+            }
           />
           <SearchResultCard
             icon={<CalendarIcon className="size-5" />}
@@ -229,22 +229,30 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
         </SearchResultSection>
       </Container>
 
-      <Container>
-        <SearchResultSection
-          id="hospital-opd-heading"
-          title="OPD Information"
-          description="Outpatient department timings and registration guidance."
-        >
-          {opdInfo.map((item) => (
-            <SearchResultCard
-              key={item.title}
-              icon={<ClockIcon className="size-5" />}
-              title={item.title}
-              subtitle={item.subtitle}
-            />
-          ))}
-        </SearchResultSection>
-      </Container>
+      {hospitalOpdSchedules.length > 0 && (
+        <Container>
+          <SearchResultSection
+            id="hospital-opd-heading"
+            title="OPD Information"
+            description="Outpatient department timings and registration guidance."
+          >
+            {hospitalOpdSchedules.map((schedule) => (
+              <SearchResultCard
+                key={schedule.id}
+                icon={<ClockIcon className="size-5" />}
+                title={schedule.title}
+                subtitle={
+                  schedule.registrationRequired
+                    ? "Registration required."
+                    : "No registration required."
+                }
+                meta={schedule.departmentName ? [schedule.departmentName] : undefined}
+                actions={[{ label: "View Schedule", href: `/opd-schedules/${schedule.slug}` }]}
+              />
+            ))}
+          </SearchResultSection>
+        </Container>
+      )}
 
       <Container>
         <SearchResultSection
@@ -291,9 +299,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
               />
             ))
           ) : (
-            <p className="text-muted-foreground">
-              No doctors are listed for this hospital yet.
-            </p>
+            <p className="text-muted-foreground">No doctors are listed for this hospital yet.</p>
           )}
         </SearchResultSection>
       </Container>
@@ -307,7 +313,10 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
             {hospitalFacilities.length > 0
               ? hospitalFacilities.map((facility) => (
                   <Link key={facility.id} href={`/facilities/${facility.slug}`} className="block">
-                    <FacilityCard icon={<HospitalIcon className="size-5" />} label={facility.name} />
+                    <FacilityCard
+                      icon={<HospitalIcon className="size-5" />}
+                      label={facility.name}
+                    />
                   </Link>
                 ))
               : placeholderFacilities.map((facility) => (
@@ -364,9 +373,9 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
             </h2>
           </div>
           <p className="max-w-2xl text-sm text-muted-foreground">
-            In a medical emergency, go to the nearest emergency department immediately or call
-            your local emergency number. Hospital-specific emergency contact details will appear
-            here once sourced from verified data.
+            In a medical emergency, go to the nearest emergency department immediately or call your
+            local emergency number. Hospital-specific emergency contact details will appear here
+            once sourced from verified data.
           </p>
         </section>
       </Container>

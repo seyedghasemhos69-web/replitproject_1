@@ -1597,6 +1597,27 @@ export const DeleteDoctorResponse = zod.void()
 
 
 /**
+ * @summary List all doctor affiliations, enriched with doctor/hospital/department names
+ */
+export const ListDoctorAffiliationsResponseItem = zod.object({
+  "id": zod.number(),
+  "doctorId": zod.number(),
+  "doctorName": zod.string(),
+  "doctorSlug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "designation": zod.string(),
+  "isPrimary": zod.boolean(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListDoctorAffiliationsResponse = zod.array(ListDoctorAffiliationsResponseItem)
+
+
+/**
  * @summary List a doctor's hospital/department affiliations
  */
 export const ListAffiliationsForDoctorParams = zod.object({
@@ -1652,5 +1673,530 @@ export const SetAffiliationsForDoctorResponseItem = zod.object({
   "updatedAt": zod.coerce.date()
 })
 export const SetAffiliationsForDoctorResponse = zod.array(SetAffiliationsForDoctorResponseItem)
+
+
+/**
+ * @summary List published OPD schedules for a hospital
+ */
+export const ListOpdSchedulesForHospitalParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const listOpdSchedulesForHospitalResponseSlotsItemDayOfWeekMin = 0;
+export const listOpdSchedulesForHospitalResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const ListOpdSchedulesForHospitalResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(listOpdSchedulesForHospitalResponseSlotsItemDayOfWeekMin).max(listOpdSchedulesForHospitalResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+export const ListOpdSchedulesForHospitalResponse = zod.array(ListOpdSchedulesForHospitalResponseItem)
+
+
+/**
+ * @summary List published OPD schedules for a department
+ */
+export const ListOpdSchedulesForDepartmentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const listOpdSchedulesForDepartmentResponseSlotsItemDayOfWeekMin = 0;
+export const listOpdSchedulesForDepartmentResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const ListOpdSchedulesForDepartmentResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(listOpdSchedulesForDepartmentResponseSlotsItemDayOfWeekMin).max(listOpdSchedulesForDepartmentResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+export const ListOpdSchedulesForDepartmentResponse = zod.array(ListOpdSchedulesForDepartmentResponseItem)
+
+
+/**
+ * @summary List published OPD schedules for a specific doctor affiliation
+ */
+export const ListOpdSchedulesForDoctorAffiliationParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const listOpdSchedulesForDoctorAffiliationResponseSlotsItemDayOfWeekMin = 0;
+export const listOpdSchedulesForDoctorAffiliationResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const ListOpdSchedulesForDoctorAffiliationResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(listOpdSchedulesForDoctorAffiliationResponseSlotsItemDayOfWeekMin).max(listOpdSchedulesForDoctorAffiliationResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+export const ListOpdSchedulesForDoctorAffiliationResponse = zod.array(ListOpdSchedulesForDoctorAffiliationResponseItem)
+
+
+/**
+ * @summary List all OPD schedules
+ */
+export const listOpdSchedulesResponseSlotsItemDayOfWeekMin = 0;
+export const listOpdSchedulesResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const ListOpdSchedulesResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(listOpdSchedulesResponseSlotsItemDayOfWeekMin).max(listOpdSchedulesResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+export const ListOpdSchedulesResponse = zod.array(ListOpdSchedulesResponseItem)
+
+
+/**
+ * @summary Create an OPD schedule
+ */
+
+
+
+export const CreateOpdScheduleBody = zod.object({
+  "hospitalId": zod.number(),
+  "departmentId": zod.number().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "title": zod.string().min(1),
+  "registrationRequired": zod.boolean().optional(),
+  "onlineRegistrationAvailable": zod.boolean().optional(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const createOpdScheduleResponseSlotsItemDayOfWeekMin = 0;
+export const createOpdScheduleResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const CreateOpdScheduleResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(createOpdScheduleResponseSlotsItemDayOfWeekMin).max(createOpdScheduleResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+
+
+/**
+ * @summary List published OPD schedules
+ */
+export const listPublishedOpdSchedulesResponseSlotsItemDayOfWeekMin = 0;
+export const listPublishedOpdSchedulesResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const ListPublishedOpdSchedulesResponseItem = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(listPublishedOpdSchedulesResponseSlotsItemDayOfWeekMin).max(listPublishedOpdSchedulesResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+export const ListPublishedOpdSchedulesResponse = zod.array(ListPublishedOpdSchedulesResponseItem)
+
+
+/**
+ * @summary Get an OPD schedule by slug
+ */
+export const GetOpdScheduleBySlugParams = zod.object({
+  "slug": zod.coerce.string()
+})
+
+export const getOpdScheduleBySlugResponseSlotsItemDayOfWeekMin = 0;
+export const getOpdScheduleBySlugResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const GetOpdScheduleBySlugResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(getOpdScheduleBySlugResponseSlotsItemDayOfWeekMin).max(getOpdScheduleBySlugResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+
+
+/**
+ * @summary Get an OPD schedule by id
+ */
+export const GetOpdScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const getOpdScheduleResponseSlotsItemDayOfWeekMin = 0;
+export const getOpdScheduleResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const GetOpdScheduleResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(getOpdScheduleResponseSlotsItemDayOfWeekMin).max(getOpdScheduleResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+
+
+/**
+ * @summary Update an OPD schedule
+ */
+export const UpdateOpdScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const UpdateOpdScheduleBody = zod.object({
+  "hospitalId": zod.number().optional(),
+  "departmentId": zod.number().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "title": zod.string().min(1).optional(),
+  "registrationRequired": zod.boolean().optional(),
+  "onlineRegistrationAvailable": zod.boolean().optional(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const updateOpdScheduleResponseSlotsItemDayOfWeekMin = 0;
+export const updateOpdScheduleResponseSlotsItemDayOfWeekMax = 6;
+
+
+
+export const UpdateOpdScheduleResponse = zod.object({
+  "id": zod.number(),
+  "slug": zod.string(),
+  "hospitalId": zod.number(),
+  "hospitalName": zod.string(),
+  "hospitalSlug": zod.string(),
+  "departmentId": zod.number().nullish(),
+  "departmentName": zod.string().nullish(),
+  "departmentSlug": zod.string().nullish(),
+  "doctorAffiliationId": zod.number().nullish(),
+  "doctorName": zod.string().nullish(),
+  "doctorSlug": zod.string().nullish(),
+  "title": zod.string(),
+  "registrationRequired": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "notes": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "seoTitle": zod.string().nullish(),
+  "seoDescription": zod.string().nullish(),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "slots": zod.array(zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(updateOpdScheduleResponseSlotsItemDayOfWeekMin).max(updateOpdScheduleResponseSlotsItemDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.'))
+})
+
+
+/**
+ * @summary Delete an OPD schedule
+ */
+export const DeleteOpdScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteOpdScheduleResponse = zod.void()
+
+
+/**
+ * @summary List an OPD schedule's day/time slots
+ */
+export const ListSlotsForOpdScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const listSlotsForOpdScheduleResponseDayOfWeekMin = 0;
+export const listSlotsForOpdScheduleResponseDayOfWeekMax = 6;
+
+
+
+export const ListSlotsForOpdScheduleResponseItem = zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(listSlotsForOpdScheduleResponseDayOfWeekMin).max(listSlotsForOpdScheduleResponseDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.')
+export const ListSlotsForOpdScheduleResponse = zod.array(ListSlotsForOpdScheduleResponseItem)
+
+
+/**
+ * @summary Replace the full set of day/time slots for an OPD schedule
+ */
+export const SetSlotsForOpdScheduleParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const setSlotsForOpdScheduleBodySlotsItemDayOfWeekMin = 0;
+export const setSlotsForOpdScheduleBodySlotsItemDayOfWeekMax = 6;
+
+
+
+
+
+export const SetSlotsForOpdScheduleBody = zod.object({
+  "slots": zod.array(zod.object({
+  "dayOfWeek": zod.number().min(setSlotsForOpdScheduleBodySlotsItemDayOfWeekMin).max(setSlotsForOpdScheduleBodySlotsItemDayOfWeekMax),
+  "startTime": zod.string().min(1),
+  "endTime": zod.string().min(1)
+}))
+}).describe('Replaces the full set of day\/time slots for an OPD schedule.')
+
+export const setSlotsForOpdScheduleResponseDayOfWeekMin = 0;
+export const setSlotsForOpdScheduleResponseDayOfWeekMax = 6;
+
+
+
+export const SetSlotsForOpdScheduleResponseItem = zod.object({
+  "id": zod.number(),
+  "opdScheduleId": zod.number(),
+  "dayOfWeek": zod.number().min(setSlotsForOpdScheduleResponseDayOfWeekMin).max(setSlotsForOpdScheduleResponseDayOfWeekMax),
+  "startTime": zod.string(),
+  "endTime": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+}).describe('A single recurring weekly day\/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime\/endTime are \"HH:mm\" strings with no timezone\/date component.')
+export const SetSlotsForOpdScheduleResponse = zod.array(SetSlotsForOpdScheduleResponseItem)
 
 

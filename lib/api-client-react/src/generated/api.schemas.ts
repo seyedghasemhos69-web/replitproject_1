@@ -516,6 +516,24 @@ export interface DoctorAffiliationInput {
   isPrimary: boolean;
 }
 
+export interface DoctorAffiliationWithDoctor {
+  id: number;
+  doctorId: number;
+  doctorName: string;
+  doctorSlug: string;
+  hospitalId: number;
+  hospitalName: string;
+  hospitalSlug: string;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  departmentName?: string | null;
+  designation: string;
+  isPrimary: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 /**
  * Replaces the full set of a doctor's hospital/department affiliations.
  */
@@ -543,5 +561,129 @@ export interface AffiliatedDoctor {
   departmentName?: string | null;
   /** @nullable */
   departmentSlug?: string | null;
+}
+
+export type OpdScheduleStatus = typeof OpdScheduleStatus[keyof typeof OpdScheduleStatus];
+
+
+export const OpdScheduleStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+/**
+ * A single recurring weekly day/time window belonging to an OPD Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime/endTime are "HH:mm" strings with no timezone/date component.
+ */
+export interface OpdScheduleSlot {
+  id: number;
+  opdScheduleId: number;
+  /**
+     * @minimum 0
+     * @maximum 6
+     */
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OpdScheduleSlotInput {
+  /**
+     * @minimum 0
+     * @maximum 6
+     */
+  dayOfWeek: number;
+  /** @minLength 1 */
+  startTime: string;
+  /** @minLength 1 */
+  endTime: string;
+}
+
+/**
+ * Replaces the full set of day/time slots for an OPD schedule.
+ */
+export interface SetOpdScheduleSlotsBody {
+  slots: OpdScheduleSlotInput[];
+}
+
+export interface OpdSchedule {
+  id: number;
+  slug: string;
+  hospitalId: number;
+  hospitalName: string;
+  hospitalSlug: string;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  departmentName?: string | null;
+  /** @nullable */
+  departmentSlug?: string | null;
+  /** @nullable */
+  doctorAffiliationId?: number | null;
+  /** @nullable */
+  doctorName?: string | null;
+  /** @nullable */
+  doctorSlug?: string | null;
+  title: string;
+  registrationRequired: boolean;
+  onlineRegistrationAvailable: boolean;
+  /** @nullable */
+  notes?: string | null;
+  status: OpdScheduleStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  slots: OpdScheduleSlot[];
+}
+
+export interface OpdScheduleInput {
+  hospitalId: number;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  doctorAffiliationId?: number | null;
+  /** @minLength 1 */
+  title: string;
+  registrationRequired?: boolean;
+  onlineRegistrationAvailable?: boolean;
+  /** @nullable */
+  notes?: string | null;
+  status?: OpdScheduleStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface OpdScheduleUpdate {
+  hospitalId?: number;
+  /** @nullable */
+  departmentId?: number | null;
+  /** @nullable */
+  doctorAffiliationId?: number | null;
+  /** @minLength 1 */
+  title?: string;
+  registrationRequired?: boolean;
+  onlineRegistrationAvailable?: boolean;
+  /** @nullable */
+  notes?: string | null;
+  status?: OpdScheduleStatus;
+  /** @nullable */
+  seoTitle?: string | null;
+  /** @nullable */
+  seoDescription?: string | null;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
 }
 

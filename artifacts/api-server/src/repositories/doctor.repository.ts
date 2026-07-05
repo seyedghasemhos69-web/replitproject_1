@@ -10,6 +10,22 @@ import {
   type UpdateDoctor,
 } from "@workspace/db";
 
+export type DoctorAffiliationWithDoctor = {
+  id: number;
+  doctorId: number;
+  doctorName: string;
+  doctorSlug: string;
+  hospitalId: number;
+  hospitalName: string;
+  hospitalSlug: string;
+  departmentId: number | null;
+  departmentName: string | null;
+  designation: string;
+  isPrimary: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
 export type DoctorAffiliationDetail = {
   id: number;
   doctorId: number;
@@ -98,6 +114,41 @@ export const DoctorRepository = {
       .orderBy(desc(doctorsTable.createdAt));
   },
 
+  /**
+   * Lists every doctor affiliation across the whole system, enriched with
+   * the doctor's own name/slug. Used by the OPD Schedule admin form to
+   * pick a doctorAffiliationId without a per-doctor round trip.
+   */
+  async listAllAffiliations(): Promise<DoctorAffiliationWithDoctor[]> {
+    const rows = await db
+      .select({
+        id: doctorAffiliationsTable.id,
+        doctorId: doctorAffiliationsTable.doctorId,
+        doctorName: doctorsTable.name,
+        doctorSlug: doctorsTable.slug,
+        hospitalId: doctorAffiliationsTable.hospitalId,
+        hospitalName: hospitalsTable.name,
+        hospitalSlug: hospitalsTable.slug,
+        departmentId: doctorAffiliationsTable.departmentId,
+        departmentName: departmentsTable.name,
+        designation: doctorAffiliationsTable.designation,
+        isPrimary: doctorAffiliationsTable.isPrimary,
+        createdAt: doctorAffiliationsTable.createdAt,
+        updatedAt: doctorAffiliationsTable.updatedAt,
+      })
+      .from(doctorAffiliationsTable)
+      .innerJoin(doctorsTable, eq(doctorAffiliationsTable.doctorId, doctorsTable.id))
+      .innerJoin(hospitalsTable, eq(doctorAffiliationsTable.hospitalId, hospitalsTable.id))
+      .leftJoin(departmentsTable, eq(doctorAffiliationsTable.departmentId, departmentsTable.id))
+      .orderBy(doctorsTable.name, hospitalsTable.name);
+
+    return rows.map((row) => ({
+      ...row,
+      departmentId: row.departmentId ?? null,
+      departmentName: row.departmentName ?? null,
+    }));
+  },
+
   async listAffiliationsForDoctor(doctorId: number): Promise<DoctorAffiliationDetail[]> {
     const rows = await db
       .select({
@@ -132,7 +183,9 @@ export const DoctorRepository = {
     affiliations: SetDoctorAffiliationInput[],
   ): Promise<DoctorAffiliationDetail[]> {
     await db.transaction(async (tx) => {
-      await tx.delete(doctorAffiliationsTable).where(eq(doctorAffiliationsTable.doctorId, doctorId));
+      await tx
+        .delete(doctorAffiliationsTable)
+        .where(eq(doctorAffiliationsTable.doctorId, doctorId));
 
       if (affiliations.length > 0) {
         await tx.insert(doctorAffiliationsTable).values(

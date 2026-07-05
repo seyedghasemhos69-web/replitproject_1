@@ -10,6 +10,7 @@ import { listPublishedDepartments } from "@/lib/departments";
 import { listPublishedFacilities } from "@/lib/facilities";
 import { listPublishedMedicalKnowledge } from "@/lib/medical-knowledge";
 import { listPublishedDoctors } from "@/lib/doctors";
+import { listPublishedOpdSchedules } from "@/lib/opd-schedules";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -38,8 +39,13 @@ import {
 // section with real published Doctor data (see lib/doctors.ts), matched
 // the same way on name/qualification/languages. Doctors intentionally do
 // NOT appear on the Homepage — search, hospital pages, department pages,
-// and their own public page are the only integration points. OPD remains
-// hardcoded placeholder data — no real entity exists for it yet.
+// and their own public page are the only integration points.
+// Capability-009 replaced the OPD Information section with real published
+// OPD Schedule data (see lib/opd-schedules.ts), matched the same way on
+// hospital/department/doctor name, title, and notes. OPD Schedules
+// intentionally do NOT appear on the Homepage — search, hospital pages,
+// department pages, doctor pages, and their own public page are the only
+// integration points.
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -51,24 +57,6 @@ export async function generateMetadata({ searchParams }: SearchPageProps): Promi
     title: query ? `Search results for "${query}" — Atlas` : "Search — Atlas",
   };
 }
-
-// Placeholder result data for resource types other than Hospitals. No real
-// OPD/department/doctor/guide data — see individual TODOs below for what a
-// real backend would supply once those capabilities exist.
-const opdResults = [
-  {
-    title: "AIIMS Delhi OPD Timings",
-    subtitle: "General outpatient department hours and walk-in guidance.",
-  },
-  {
-    title: "Cardiology OPD Schedule",
-    subtitle: "Typical outpatient scheduling for cardiology consultations.",
-  },
-  {
-    title: "New Patient Registration Guide",
-    subtitle: "What to bring and how registration works for first-time visits.",
-  },
-] as const;
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
@@ -118,6 +106,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       doctor.languages.toLowerCase().includes(normalizedQuery),
   );
 
+  const opdSchedules = hasQuery ? await listPublishedOpdSchedules() : [];
+  const matchedOpdSchedules = opdSchedules.filter(
+    (schedule) =>
+      schedule.title.toLowerCase().includes(normalizedQuery) ||
+      schedule.hospitalName.toLowerCase().includes(normalizedQuery) ||
+      (schedule.departmentName?.toLowerCase().includes(normalizedQuery) ?? false) ||
+      (schedule.doctorName?.toLowerCase().includes(normalizedQuery) ?? false) ||
+      (schedule.notes?.toLowerCase().includes(normalizedQuery) ?? false),
+  );
+
   return (
     <main className="flex min-h-screen flex-col gap-10 py-12">
       <Container className="flex flex-col items-center gap-6">
@@ -162,20 +160,28 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               <EmptySearchState />
             )}
 
-            <SearchResultSection
-              id="search-opd-heading"
-              title="OPD Information"
-              description="Outpatient department timings and registration guidance."
-            >
-              {opdResults.map((opd) => (
-                <SearchResultCard
-                  key={opd.title}
-                  icon={<ClipboardIcon className="size-5" />}
-                  title={opd.title}
-                  subtitle={opd.subtitle}
-                />
-              ))}
-            </SearchResultSection>
+            {matchedOpdSchedules.length > 0 && (
+              <SearchResultSection
+                id="search-opd-heading"
+                title="OPD Information"
+                description="Outpatient department timings and registration guidance."
+              >
+                {matchedOpdSchedules.map((schedule) => (
+                  <SearchResultCard
+                    key={schedule.id}
+                    icon={<ClipboardIcon className="size-5" />}
+                    title={schedule.title}
+                    subtitle={
+                      schedule.registrationRequired
+                        ? "Registration required."
+                        : "No registration required."
+                    }
+                    meta={[schedule.hospitalName]}
+                    actions={[{ label: "View Schedule", href: `/opd-schedules/${schedule.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
 
             {matchedDepartments.length > 0 && (
               <SearchResultSection
@@ -189,7 +195,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     icon={<MapPinIcon className="size-5" />}
                     title={department.name}
                     subtitle={department.summary}
-                    actions={[{ label: "View Department", href: `/departments/${department.slug}` }]}
+                    actions={[
+                      { label: "View Department", href: `/departments/${department.slug}` },
+                    ]}
                   />
                 ))}
               </SearchResultSection>
@@ -265,9 +273,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     title={entry.name}
                     subtitle={entry.summary}
                     meta={[entry.knowledgeType]}
-                    actions={[
-                      { label: "View Details", href: `/medical-knowledge/${entry.slug}` },
-                    ]}
+                    actions={[{ label: "View Details", href: `/medical-knowledge/${entry.slug}` }]}
                   />
                 ))}
               </SearchResultSection>

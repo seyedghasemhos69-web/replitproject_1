@@ -22,6 +22,8 @@ tags:
     description: Medical Knowledge management operations
   - name: doctors
     description: Doctor management operations
+  - name: opd-schedules
+    description: OPD Schedule management operations
 paths:
   /healthz:
     get:
@@ -1355,6 +1357,20 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /doctor-affiliations:
+    get:
+      operationId: listDoctorAffiliations
+      tags: [doctors]
+      summary: List all doctor affiliations, enriched with doctor/hospital/department names
+      responses:
+        "200":
+          description: All doctor affiliations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorAffiliationWithDoctor"
   /doctors/{id}/affiliations:
     get:
       operationId: listAffiliationsForDoctor
@@ -1414,6 +1430,282 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Doctor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /hospitals/{id}/opd-schedules:
+    get:
+      operationId: listOpdSchedulesForHospital
+      tags: [hospitals, opd-schedules]
+      summary: List published OPD schedules for a hospital
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published OPD schedules at this hospital
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdSchedule"
+  /departments/{id}/opd-schedules:
+    get:
+      operationId: listOpdSchedulesForDepartment
+      tags: [departments, opd-schedules]
+      summary: List published OPD schedules for a department
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published OPD schedules for this department
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdSchedule"
+  /doctor-affiliations/{id}/opd-schedules:
+    get:
+      operationId: listOpdSchedulesForDoctorAffiliation
+      tags: [doctors, opd-schedules]
+      summary: List published OPD schedules for a specific doctor affiliation
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Published OPD schedules for this doctor affiliation
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdSchedule"
+  /opd-schedules:
+    get:
+      operationId: listOpdSchedules
+      tags: [opd-schedules]
+      summary: List all OPD schedules
+      responses:
+        "200":
+          description: List of OPD schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdSchedule"
+    post:
+      operationId: createOpdSchedule
+      tags: [opd-schedules]
+      summary: Create an OPD schedule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpdScheduleInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpdSchedule"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /opd-schedules/published:
+    get:
+      operationId: listPublishedOpdSchedules
+      tags: [opd-schedules]
+      summary: List published OPD schedules
+      responses:
+        "200":
+          description: Published OPD schedules
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdSchedule"
+  /opd-schedules/slug/{slug}:
+    get:
+      operationId: getOpdScheduleBySlug
+      tags: [opd-schedules]
+      summary: Get an OPD schedule by slug
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: OPD schedule found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpdSchedule"
+        "404":
+          description: OPD schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /opd-schedules/{id}:
+    get:
+      operationId: getOpdSchedule
+      tags: [opd-schedules]
+      summary: Get an OPD schedule by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: OPD schedule found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpdSchedule"
+        "404":
+          description: OPD schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateOpdSchedule
+      tags: [opd-schedules]
+      summary: Update an OPD schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OpdScheduleUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OpdSchedule"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: OPD schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteOpdSchedule
+      tags: [opd-schedules]
+      summary: Delete an OPD schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: OPD schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /opd-schedules/{id}/slots:
+    get:
+      operationId: listSlotsForOpdSchedule
+      tags: [opd-schedules]
+      summary: List an OPD schedule's day/time slots
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Slots for this OPD schedule
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdScheduleSlot"
+        "404":
+          description: OPD schedule not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: setSlotsForOpdSchedule
+      tags: [opd-schedules]
+      summary: Replace the full set of day/time slots for an OPD schedule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetOpdScheduleSlotsBody"
+      responses:
+        "200":
+          description: Updated slots
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/OpdScheduleSlot"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: OPD schedule not found
           content:
             application/json:
               schema:
@@ -2317,6 +2609,54 @@ components:
           minLength: 1
         isPrimary:
           type: boolean
+    # Used by the OPD Schedule admin form to pick a doctorAffiliationId
+    # without a per-doctor round trip — every doctor's affiliations across
+    # the whole system, enriched with the doctor's own name/slug in
+    # addition to the hospital/department names DoctorAffiliation already
+    # carries.
+    DoctorAffiliationWithDoctor:
+      type: object
+      required:
+        - id
+        - doctorId
+        - doctorName
+        - doctorSlug
+        - hospitalId
+        - hospitalName
+        - hospitalSlug
+        - designation
+        - isPrimary
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        doctorId:
+          type: integer
+        doctorName:
+          type: string
+        doctorSlug:
+          type: string
+        hospitalId:
+          type: integer
+        hospitalName:
+          type: string
+        hospitalSlug:
+          type: string
+        departmentId:
+          type: ["integer", "null"]
+        departmentName:
+          type: ["string", "null"]
+        designation:
+          type: string
+        isPrimary:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
     SetDoctorAffiliationsBody:
       type: object
       description: Replaces the full set of a doctor's hospital/department affiliations.
@@ -2381,3 +2721,208 @@ components:
           type: ["string", "null"]
         departmentSlug:
           type: ["string", "null"]
+    # OPD Schedule Management (Capability-009, ATLAS-009).
+    #
+    # An OPD Schedule is a schedule context attached to a Hospital
+    # (required), with an optional Department and/or optional Doctor
+    # Affiliation refining it further — e.g. "Cardiology OPD at Hospital A"
+    # (department only) or "Dr. Sharma's Cardiology OPD at Hospital A"
+    # (doctor-specific). At least one of departmentId/doctorAffiliationId
+    # must be present; that cross-field rule is enforced in the API layer
+    # (validators/routes), not this schema. The actual day/time windows
+    # live in the separate OpdScheduleSlot child entity, embedded here as
+    # `slots` for read convenience. Explicitly out of scope: appointment
+    # booking, tokens, patient queue, calendar recurrence, holiday
+    # overrides, doctor leave, weekly rotation, and notifications.
+    OpdScheduleStatus:
+      type: string
+      enum: [draft, published]
+    OpdScheduleSlot:
+      type: object
+      description: >-
+        A single recurring weekly day/time window belonging to an OPD
+        Schedule. dayOfWeek uses 0 (Sunday) - 6 (Saturday). startTime/endTime
+        are "HH:mm" strings with no timezone/date component.
+      required:
+        - id
+        - opdScheduleId
+        - dayOfWeek
+        - startTime
+        - endTime
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        opdScheduleId:
+          type: integer
+        dayOfWeek:
+          type: integer
+          minimum: 0
+          maximum: 6
+        startTime:
+          type: string
+        endTime:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    OpdScheduleSlotInput:
+      type: object
+      required:
+        - dayOfWeek
+        - startTime
+        - endTime
+      properties:
+        dayOfWeek:
+          type: integer
+          minimum: 0
+          maximum: 6
+        startTime:
+          type: string
+          minLength: 1
+        endTime:
+          type: string
+          minLength: 1
+    SetOpdScheduleSlotsBody:
+      type: object
+      description: Replaces the full set of day/time slots for an OPD schedule.
+      required:
+        - slots
+      properties:
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpdScheduleSlotInput"
+    OpdSchedule:
+      type: object
+      required:
+        - id
+        - slug
+        - hospitalId
+        - hospitalName
+        - hospitalSlug
+        - title
+        - registrationRequired
+        - onlineRegistrationAvailable
+        - status
+        - verified
+        - createdAt
+        - updatedAt
+        - slots
+      properties:
+        id:
+          type: integer
+        slug:
+          type: string
+        hospitalId:
+          type: integer
+        hospitalName:
+          type: string
+        hospitalSlug:
+          type: string
+        departmentId:
+          type: ["integer", "null"]
+        departmentName:
+          type: ["string", "null"]
+        departmentSlug:
+          type: ["string", "null"]
+        doctorAffiliationId:
+          type: ["integer", "null"]
+        doctorName:
+          type: ["string", "null"]
+        doctorSlug:
+          type: ["string", "null"]
+        title:
+          type: string
+        registrationRequired:
+          type: boolean
+        onlineRegistrationAvailable:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/OpdScheduleStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        slots:
+          type: array
+          items:
+            $ref: "#/components/schemas/OpdScheduleSlot"
+    OpdScheduleInput:
+      type: object
+      required:
+        - hospitalId
+        - title
+      properties:
+        hospitalId:
+          type: integer
+        departmentId:
+          type: ["integer", "null"]
+        doctorAffiliationId:
+          type: ["integer", "null"]
+        title:
+          type: string
+          minLength: 1
+        registrationRequired:
+          type: boolean
+        onlineRegistrationAvailable:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/OpdScheduleStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    OpdScheduleUpdate:
+      type: object
+      properties:
+        hospitalId:
+          type: integer
+        departmentId:
+          type: ["integer", "null"]
+        doctorAffiliationId:
+          type: ["integer", "null"]
+        title:
+          type: string
+          minLength: 1
+        registrationRequired:
+          type: boolean
+        onlineRegistrationAvailable:
+          type: boolean
+        notes:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/OpdScheduleStatus"
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time

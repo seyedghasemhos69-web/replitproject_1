@@ -1,5 +1,5 @@
 import { serverEnv } from "@/config/env";
-import type { DoctorAffiliation } from "@workspace/api-client-react";
+import type { DoctorAffiliation, DoctorAffiliationWithDoctor } from "@workspace/api-client-react";
 
 // Capability-008: Doctor Management — affiliation read access.
 //
@@ -13,6 +13,29 @@ async function fetchFromApi(path: string): Promise<Response> {
   return fetch(`${serverEnv.INTERNAL_API_BASE_URL}${path}`, {
     cache: "no-store",
   });
+}
+
+/**
+ * Lists every doctor affiliation across the whole system, enriched with
+ * the doctor's own name/slug. Used by the OPD Schedule admin page to pick
+ * a doctorAffiliationId without a per-doctor round trip. Never throws —
+ * degrades to an empty list so the admin form can still render (just
+ * without doctor-affiliation options).
+ */
+export async function listAllDoctorAffiliations(): Promise<DoctorAffiliationWithDoctor[]> {
+  try {
+    const res = await fetchFromApi("/doctor-affiliations");
+    if (!res.ok) {
+      console.error(
+        `[lib/doctor-affiliations] listAllDoctorAffiliations failed with status ${res.status}`,
+      );
+      return [];
+    }
+    return (await res.json()) as DoctorAffiliationWithDoctor[];
+  } catch (err) {
+    console.error("[lib/doctor-affiliations] listAllDoctorAffiliations request failed", err);
+    return [];
+  }
 }
 
 /**

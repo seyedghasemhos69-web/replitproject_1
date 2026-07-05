@@ -27,6 +27,7 @@ import type {
   DepartmentUpdate,
   Doctor,
   DoctorAffiliation,
+  DoctorAffiliationWithDoctor,
   DoctorInput,
   DoctorUpdate,
   ErrorResponse,
@@ -47,7 +48,12 @@ import type {
   MedicalKnowledgeGuideIds,
   MedicalKnowledgeInput,
   MedicalKnowledgeUpdate,
-  SetDoctorAffiliationsBody
+  OpdSchedule,
+  OpdScheduleInput,
+  OpdScheduleSlot,
+  OpdScheduleUpdate,
+  SetDoctorAffiliationsBody,
+  SetOpdScheduleSlotsBody
 } from './api.schemas';
 
 import { customFetch } from '../custom-fetch';
@@ -4317,6 +4323,83 @@ export const useDeleteDoctor = <TError = ErrorType<ErrorResponse>,
       return useMutation(getDeleteDoctorMutationOptions(options));
     }
 
+export const getListDoctorAffiliationsUrl = () => {
+
+
+
+
+  return `/api/doctor-affiliations`
+}
+
+/**
+ * @summary List all doctor affiliations, enriched with doctor/hospital/department names
+ */
+export const listDoctorAffiliations = async ( options?: RequestInit): Promise<DoctorAffiliationWithDoctor[]> => {
+
+  return customFetch<DoctorAffiliationWithDoctor[]>(getListDoctorAffiliationsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListDoctorAffiliationsQueryKey = () => {
+    return [
+    `/api/doctor-affiliations`
+    ] as const;
+    }
+
+
+export const getListDoctorAffiliationsQueryOptions = <TData = Awaited<ReturnType<typeof listDoctorAffiliations>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDoctorAffiliations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListDoctorAffiliationsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listDoctorAffiliations>>> = ({ signal }) => listDoctorAffiliations({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listDoctorAffiliations>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListDoctorAffiliationsQueryResult = NonNullable<Awaited<ReturnType<typeof listDoctorAffiliations>>>
+export type ListDoctorAffiliationsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all doctor affiliations, enriched with doctor/hospital/department names
+ */
+
+export function useListDoctorAffiliations<TData = Awaited<ReturnType<typeof listDoctorAffiliations>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDoctorAffiliations>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListDoctorAffiliationsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getListAffiliationsForDoctorUrl = (id: number,) => {
 
 
@@ -4463,5 +4546,903 @@ export const useSetAffiliationsForDoctor = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSetAffiliationsForDoctorMutationOptions(options));
+    }
+
+export const getListOpdSchedulesForHospitalUrl = (id: number,) => {
+
+
+
+
+  return `/api/hospitals/${id}/opd-schedules`
+}
+
+/**
+ * @summary List published OPD schedules for a hospital
+ */
+export const listOpdSchedulesForHospital = async (id: number, options?: RequestInit): Promise<OpdSchedule[]> => {
+
+  return customFetch<OpdSchedule[]>(getListOpdSchedulesForHospitalUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpdSchedulesForHospitalQueryKey = (id: number,) => {
+    return [
+    `/api/hospitals/${id}/opd-schedules`
+    ] as const;
+    }
+
+
+export const getListOpdSchedulesForHospitalQueryOptions = <TData = Awaited<ReturnType<typeof listOpdSchedulesForHospital>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpdSchedulesForHospitalQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpdSchedulesForHospital>>> = ({ signal }) => listOpdSchedulesForHospital(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForHospital>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpdSchedulesForHospitalQueryResult = NonNullable<Awaited<ReturnType<typeof listOpdSchedulesForHospital>>>
+export type ListOpdSchedulesForHospitalQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published OPD schedules for a hospital
+ */
+
+export function useListOpdSchedulesForHospital<TData = Awaited<ReturnType<typeof listOpdSchedulesForHospital>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpdSchedulesForHospitalQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListOpdSchedulesForDepartmentUrl = (id: number,) => {
+
+
+
+
+  return `/api/departments/${id}/opd-schedules`
+}
+
+/**
+ * @summary List published OPD schedules for a department
+ */
+export const listOpdSchedulesForDepartment = async (id: number, options?: RequestInit): Promise<OpdSchedule[]> => {
+
+  return customFetch<OpdSchedule[]>(getListOpdSchedulesForDepartmentUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpdSchedulesForDepartmentQueryKey = (id: number,) => {
+    return [
+    `/api/departments/${id}/opd-schedules`
+    ] as const;
+    }
+
+
+export const getListOpdSchedulesForDepartmentQueryOptions = <TData = Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpdSchedulesForDepartmentQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>> = ({ signal }) => listOpdSchedulesForDepartment(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpdSchedulesForDepartmentQueryResult = NonNullable<Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>>
+export type ListOpdSchedulesForDepartmentQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published OPD schedules for a department
+ */
+
+export function useListOpdSchedulesForDepartment<TData = Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForDepartment>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpdSchedulesForDepartmentQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListOpdSchedulesForDoctorAffiliationUrl = (id: number,) => {
+
+
+
+
+  return `/api/doctor-affiliations/${id}/opd-schedules`
+}
+
+/**
+ * @summary List published OPD schedules for a specific doctor affiliation
+ */
+export const listOpdSchedulesForDoctorAffiliation = async (id: number, options?: RequestInit): Promise<OpdSchedule[]> => {
+
+  return customFetch<OpdSchedule[]>(getListOpdSchedulesForDoctorAffiliationUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpdSchedulesForDoctorAffiliationQueryKey = (id: number,) => {
+    return [
+    `/api/doctor-affiliations/${id}/opd-schedules`
+    ] as const;
+    }
+
+
+export const getListOpdSchedulesForDoctorAffiliationQueryOptions = <TData = Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpdSchedulesForDoctorAffiliationQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>> = ({ signal }) => listOpdSchedulesForDoctorAffiliation(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpdSchedulesForDoctorAffiliationQueryResult = NonNullable<Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>>
+export type ListOpdSchedulesForDoctorAffiliationQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published OPD schedules for a specific doctor affiliation
+ */
+
+export function useListOpdSchedulesForDoctorAffiliation<TData = Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedulesForDoctorAffiliation>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpdSchedulesForDoctorAffiliationQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getListOpdSchedulesUrl = () => {
+
+
+
+
+  return `/api/opd-schedules`
+}
+
+/**
+ * @summary List all OPD schedules
+ */
+export const listOpdSchedules = async ( options?: RequestInit): Promise<OpdSchedule[]> => {
+
+  return customFetch<OpdSchedule[]>(getListOpdSchedulesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListOpdSchedulesQueryKey = () => {
+    return [
+    `/api/opd-schedules`
+    ] as const;
+    }
+
+
+export const getListOpdSchedulesQueryOptions = <TData = Awaited<ReturnType<typeof listOpdSchedules>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOpdSchedulesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOpdSchedules>>> = ({ signal }) => listOpdSchedules({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedules>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListOpdSchedulesQueryResult = NonNullable<Awaited<ReturnType<typeof listOpdSchedules>>>
+export type ListOpdSchedulesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all OPD schedules
+ */
+
+export function useListOpdSchedules<TData = Awaited<ReturnType<typeof listOpdSchedules>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listOpdSchedules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListOpdSchedulesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateOpdScheduleUrl = () => {
+
+
+
+
+  return `/api/opd-schedules`
+}
+
+/**
+ * @summary Create an OPD schedule
+ */
+export const createOpdSchedule = async (opdScheduleInput: OpdScheduleInput, options?: RequestInit): Promise<OpdSchedule> => {
+
+  return customFetch<OpdSchedule>(getCreateOpdScheduleUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(opdScheduleInput)
+  }
+);}
+
+
+
+
+export const getCreateOpdScheduleMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpdSchedule>>, TError,{data: BodyType<OpdScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createOpdSchedule>>, TError,{data: BodyType<OpdScheduleInput>}, TContext> => {
+
+const mutationKey = ['createOpdSchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createOpdSchedule>>, {data: BodyType<OpdScheduleInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createOpdSchedule(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateOpdScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof createOpdSchedule>>>
+    export type CreateOpdScheduleMutationBody = BodyType<OpdScheduleInput>
+    export type CreateOpdScheduleMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create an OPD schedule
+ */
+export const useCreateOpdSchedule = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createOpdSchedule>>, TError,{data: BodyType<OpdScheduleInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createOpdSchedule>>,
+        TError,
+        {data: BodyType<OpdScheduleInput>},
+        TContext
+      > => {
+      return useMutation(getCreateOpdScheduleMutationOptions(options));
+    }
+
+export const getListPublishedOpdSchedulesUrl = () => {
+
+
+
+
+  return `/api/opd-schedules/published`
+}
+
+/**
+ * @summary List published OPD schedules
+ */
+export const listPublishedOpdSchedules = async ( options?: RequestInit): Promise<OpdSchedule[]> => {
+
+  return customFetch<OpdSchedule[]>(getListPublishedOpdSchedulesUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListPublishedOpdSchedulesQueryKey = () => {
+    return [
+    `/api/opd-schedules/published`
+    ] as const;
+    }
+
+
+export const getListPublishedOpdSchedulesQueryOptions = <TData = Awaited<ReturnType<typeof listPublishedOpdSchedules>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedOpdSchedules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListPublishedOpdSchedulesQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listPublishedOpdSchedules>>> = ({ signal }) => listPublishedOpdSchedules({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listPublishedOpdSchedules>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListPublishedOpdSchedulesQueryResult = NonNullable<Awaited<ReturnType<typeof listPublishedOpdSchedules>>>
+export type ListPublishedOpdSchedulesQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List published OPD schedules
+ */
+
+export function useListPublishedOpdSchedules<TData = Awaited<ReturnType<typeof listPublishedOpdSchedules>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listPublishedOpdSchedules>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListPublishedOpdSchedulesQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetOpdScheduleBySlugUrl = (slug: string,) => {
+
+
+
+
+  return `/api/opd-schedules/slug/${slug}`
+}
+
+/**
+ * @summary Get an OPD schedule by slug
+ */
+export const getOpdScheduleBySlug = async (slug: string, options?: RequestInit): Promise<OpdSchedule> => {
+
+  return customFetch<OpdSchedule>(getGetOpdScheduleBySlugUrl(slug),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpdScheduleBySlugQueryKey = (slug: string,) => {
+    return [
+    `/api/opd-schedules/slug/${slug}`
+    ] as const;
+    }
+
+
+export const getGetOpdScheduleBySlugQueryOptions = <TData = Awaited<ReturnType<typeof getOpdScheduleBySlug>>, TError = ErrorType<ErrorResponse>>(slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpdScheduleBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpdScheduleBySlugQueryKey(slug);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpdScheduleBySlug>>> = ({ signal }) => getOpdScheduleBySlug(slug, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: slug !== null && slug !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpdScheduleBySlug>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpdScheduleBySlugQueryResult = NonNullable<Awaited<ReturnType<typeof getOpdScheduleBySlug>>>
+export type GetOpdScheduleBySlugQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get an OPD schedule by slug
+ */
+
+export function useGetOpdScheduleBySlug<TData = Awaited<ReturnType<typeof getOpdScheduleBySlug>>, TError = ErrorType<ErrorResponse>>(
+ slug: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpdScheduleBySlug>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpdScheduleBySlugQueryOptions(slug,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetOpdScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/opd-schedules/${id}`
+}
+
+/**
+ * @summary Get an OPD schedule by id
+ */
+export const getOpdSchedule = async (id: number, options?: RequestInit): Promise<OpdSchedule> => {
+
+  return customFetch<OpdSchedule>(getGetOpdScheduleUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetOpdScheduleQueryKey = (id: number,) => {
+    return [
+    `/api/opd-schedules/${id}`
+    ] as const;
+    }
+
+
+export const getGetOpdScheduleQueryOptions = <TData = Awaited<ReturnType<typeof getOpdSchedule>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpdSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetOpdScheduleQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getOpdSchedule>>> = ({ signal }) => getOpdSchedule(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getOpdSchedule>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetOpdScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof getOpdSchedule>>>
+export type GetOpdScheduleQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get an OPD schedule by id
+ */
+
+export function useGetOpdSchedule<TData = Awaited<ReturnType<typeof getOpdSchedule>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOpdSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetOpdScheduleQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateOpdScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/opd-schedules/${id}`
+}
+
+/**
+ * @summary Update an OPD schedule
+ */
+export const updateOpdSchedule = async (id: number,
+    opdScheduleUpdate: OpdScheduleUpdate, options?: RequestInit): Promise<OpdSchedule> => {
+
+  return customFetch<OpdSchedule>(getUpdateOpdScheduleUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(opdScheduleUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateOpdScheduleMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOpdSchedule>>, TError,{id: number;data: BodyType<OpdScheduleUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateOpdSchedule>>, TError,{id: number;data: BodyType<OpdScheduleUpdate>}, TContext> => {
+
+const mutationKey = ['updateOpdSchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateOpdSchedule>>, {id: number;data: BodyType<OpdScheduleUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateOpdSchedule(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateOpdScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof updateOpdSchedule>>>
+    export type UpdateOpdScheduleMutationBody = BodyType<OpdScheduleUpdate>
+    export type UpdateOpdScheduleMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update an OPD schedule
+ */
+export const useUpdateOpdSchedule = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateOpdSchedule>>, TError,{id: number;data: BodyType<OpdScheduleUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateOpdSchedule>>,
+        TError,
+        {id: number;data: BodyType<OpdScheduleUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateOpdScheduleMutationOptions(options));
+    }
+
+export const getDeleteOpdScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/opd-schedules/${id}`
+}
+
+/**
+ * @summary Delete an OPD schedule
+ */
+export const deleteOpdSchedule = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteOpdScheduleUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteOpdScheduleMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOpdSchedule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteOpdSchedule>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteOpdSchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteOpdSchedule>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteOpdSchedule(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteOpdScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof deleteOpdSchedule>>>
+
+    export type DeleteOpdScheduleMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete an OPD schedule
+ */
+export const useDeleteOpdSchedule = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteOpdSchedule>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteOpdSchedule>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteOpdScheduleMutationOptions(options));
+    }
+
+export const getListSlotsForOpdScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/opd-schedules/${id}/slots`
+}
+
+/**
+ * @summary List an OPD schedule's day/time slots
+ */
+export const listSlotsForOpdSchedule = async (id: number, options?: RequestInit): Promise<OpdScheduleSlot[]> => {
+
+  return customFetch<OpdScheduleSlot[]>(getListSlotsForOpdScheduleUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSlotsForOpdScheduleQueryKey = (id: number,) => {
+    return [
+    `/api/opd-schedules/${id}/slots`
+    ] as const;
+    }
+
+
+export const getListSlotsForOpdScheduleQueryOptions = <TData = Awaited<ReturnType<typeof listSlotsForOpdSchedule>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSlotsForOpdSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSlotsForOpdScheduleQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSlotsForOpdSchedule>>> = ({ signal }) => listSlotsForOpdSchedule(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSlotsForOpdSchedule>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSlotsForOpdScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof listSlotsForOpdSchedule>>>
+export type ListSlotsForOpdScheduleQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary List an OPD schedule's day/time slots
+ */
+
+export function useListSlotsForOpdSchedule<TData = Awaited<ReturnType<typeof listSlotsForOpdSchedule>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSlotsForOpdSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSlotsForOpdScheduleQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSetSlotsForOpdScheduleUrl = (id: number,) => {
+
+
+
+
+  return `/api/opd-schedules/${id}/slots`
+}
+
+/**
+ * @summary Replace the full set of day/time slots for an OPD schedule
+ */
+export const setSlotsForOpdSchedule = async (id: number,
+    setOpdScheduleSlotsBody: SetOpdScheduleSlotsBody, options?: RequestInit): Promise<OpdScheduleSlot[]> => {
+
+  return customFetch<OpdScheduleSlot[]>(getSetSlotsForOpdScheduleUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(setOpdScheduleSlotsBody)
+  }
+);}
+
+
+
+
+export const getSetSlotsForOpdScheduleMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setSlotsForOpdSchedule>>, TError,{id: number;data: BodyType<SetOpdScheduleSlotsBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof setSlotsForOpdSchedule>>, TError,{id: number;data: BodyType<SetOpdScheduleSlotsBody>}, TContext> => {
+
+const mutationKey = ['setSlotsForOpdSchedule'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof setSlotsForOpdSchedule>>, {id: number;data: BodyType<SetOpdScheduleSlotsBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  setSlotsForOpdSchedule(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SetSlotsForOpdScheduleMutationResult = NonNullable<Awaited<ReturnType<typeof setSlotsForOpdSchedule>>>
+    export type SetSlotsForOpdScheduleMutationBody = BodyType<SetOpdScheduleSlotsBody>
+    export type SetSlotsForOpdScheduleMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Replace the full set of day/time slots for an OPD schedule
+ */
+export const useSetSlotsForOpdSchedule = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof setSlotsForOpdSchedule>>, TError,{id: number;data: BodyType<SetOpdScheduleSlotsBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof setSlotsForOpdSchedule>>,
+        TError,
+        {id: number;data: BodyType<SetOpdScheduleSlotsBody>},
+        TContext
+      > => {
+      return useMutation(getSetSlotsForOpdScheduleMutationOptions(options));
     }
 

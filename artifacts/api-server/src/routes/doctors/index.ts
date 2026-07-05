@@ -10,6 +10,7 @@ import {
   ListPublishedDoctorsResponse,
   ListAffiliationsForDoctorParams,
   ListAffiliationsForDoctorResponse,
+  ListDoctorAffiliationsResponse,
   SetAffiliationsForDoctorParams,
   SetAffiliationsForDoctorResponse,
   UpdateDoctorParams,
@@ -20,7 +21,11 @@ import {
   ListDoctorsForDepartmentResponse,
 } from "@workspace/api-zod";
 import { DoctorRepository } from "../../repositories/doctor.repository";
-import { DoctorCreateSchema, DoctorUpdateSchema, DoctorAffiliationsSchema } from "../../validators/doctor";
+import {
+  DoctorCreateSchema,
+  DoctorUpdateSchema,
+  DoctorAffiliationsSchema,
+} from "../../validators/doctor";
 import { generateUniqueSlug } from "../../lib/slugify";
 
 const router: IRouter = Router();
@@ -92,6 +97,11 @@ router.get("/doctors/slug/:slug", async (req, res): Promise<void> => {
   }
 
   res.json(GetDoctorBySlugResponse.parse(doctor));
+});
+
+router.get("/doctor-affiliations", async (_req, res): Promise<void> => {
+  const affiliations = await DoctorRepository.listAllAffiliations();
+  res.json(ListDoctorAffiliationsResponse.parse(affiliations));
 });
 
 router.get("/doctors/:id/affiliations", async (req, res): Promise<void> => {
