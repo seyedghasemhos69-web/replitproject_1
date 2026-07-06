@@ -52,6 +52,9 @@ import type {
   OpdScheduleInput,
   OpdScheduleSlot,
   OpdScheduleUpdate,
+  RegistrationGuidance,
+  RegistrationGuidanceInput,
+  RegistrationGuidanceUpdate,
   SetDoctorAffiliationsBody,
   SetOpdScheduleSlotsBody
 } from './api.schemas';
@@ -5444,5 +5447,524 @@ export const useSetSlotsForOpdSchedule = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getSetSlotsForOpdScheduleMutationOptions(options));
+    }
+
+export const getListRegistrationGuidanceUrl = () => {
+
+
+
+
+  return `/api/registration-guidance`
+}
+
+/**
+ * @summary List all Registration Guidance rows
+ */
+export const listRegistrationGuidance = async ( options?: RequestInit): Promise<RegistrationGuidance[]> => {
+
+  return customFetch<RegistrationGuidance[]>(getListRegistrationGuidanceUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListRegistrationGuidanceQueryKey = () => {
+    return [
+    `/api/registration-guidance`
+    ] as const;
+    }
+
+
+export const getListRegistrationGuidanceQueryOptions = <TData = Awaited<ReturnType<typeof listRegistrationGuidance>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRegistrationGuidance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListRegistrationGuidanceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRegistrationGuidance>>> = ({ signal }) => listRegistrationGuidance({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRegistrationGuidance>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListRegistrationGuidanceQueryResult = NonNullable<Awaited<ReturnType<typeof listRegistrationGuidance>>>
+export type ListRegistrationGuidanceQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List all Registration Guidance rows
+ */
+
+export function useListRegistrationGuidance<TData = Awaited<ReturnType<typeof listRegistrationGuidance>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listRegistrationGuidance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListRegistrationGuidanceQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateRegistrationGuidanceUrl = () => {
+
+
+
+
+  return `/api/registration-guidance`
+}
+
+/**
+ * @summary Create a Registration Guidance row
+ */
+export const createRegistrationGuidance = async (registrationGuidanceInput: RegistrationGuidanceInput, options?: RequestInit): Promise<RegistrationGuidance> => {
+
+  return customFetch<RegistrationGuidance>(getCreateRegistrationGuidanceUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(registrationGuidanceInput)
+  }
+);}
+
+
+
+
+export const getCreateRegistrationGuidanceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRegistrationGuidance>>, TError,{data: BodyType<RegistrationGuidanceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRegistrationGuidance>>, TError,{data: BodyType<RegistrationGuidanceInput>}, TContext> => {
+
+const mutationKey = ['createRegistrationGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRegistrationGuidance>>, {data: BodyType<RegistrationGuidanceInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createRegistrationGuidance(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRegistrationGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof createRegistrationGuidance>>>
+    export type CreateRegistrationGuidanceMutationBody = BodyType<RegistrationGuidanceInput>
+    export type CreateRegistrationGuidanceMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a Registration Guidance row
+ */
+export const useCreateRegistrationGuidance = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRegistrationGuidance>>, TError,{data: BodyType<RegistrationGuidanceInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRegistrationGuidance>>,
+        TError,
+        {data: BodyType<RegistrationGuidanceInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRegistrationGuidanceMutationOptions(options));
+    }
+
+export const getGetRegistrationGuidanceForHospitalUrl = (hospitalId: number,) => {
+
+
+
+
+  return `/api/registration-guidance/hospital/${hospitalId}`
+}
+
+/**
+ * @summary Get the Hospital-level Registration Guidance row for a hospital
+ */
+export const getRegistrationGuidanceForHospital = async (hospitalId: number, options?: RequestInit): Promise<RegistrationGuidance> => {
+
+  return customFetch<RegistrationGuidance>(getGetRegistrationGuidanceForHospitalUrl(hospitalId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRegistrationGuidanceForHospitalQueryKey = (hospitalId: number,) => {
+    return [
+    `/api/registration-guidance/hospital/${hospitalId}`
+    ] as const;
+    }
+
+
+export const getGetRegistrationGuidanceForHospitalQueryOptions = <TData = Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>, TError = ErrorType<ErrorResponse>>(hospitalId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRegistrationGuidanceForHospitalQueryKey(hospitalId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>> = ({ signal }) => getRegistrationGuidanceForHospital(hospitalId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: hospitalId !== null && hospitalId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRegistrationGuidanceForHospitalQueryResult = NonNullable<Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>>
+export type GetRegistrationGuidanceForHospitalQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get the Hospital-level Registration Guidance row for a hospital
+ */
+
+export function useGetRegistrationGuidanceForHospital<TData = Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>, TError = ErrorType<ErrorResponse>>(
+ hospitalId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidanceForHospital>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRegistrationGuidanceForHospitalQueryOptions(hospitalId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRegistrationGuidanceForOpdScheduleUrl = (opdScheduleId: number,) => {
+
+
+
+
+  return `/api/registration-guidance/opd-schedule/${opdScheduleId}`
+}
+
+/**
+ * @summary Get the override Registration Guidance row for an OPD schedule
+ */
+export const getRegistrationGuidanceForOpdSchedule = async (opdScheduleId: number, options?: RequestInit): Promise<RegistrationGuidance> => {
+
+  return customFetch<RegistrationGuidance>(getGetRegistrationGuidanceForOpdScheduleUrl(opdScheduleId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRegistrationGuidanceForOpdScheduleQueryKey = (opdScheduleId: number,) => {
+    return [
+    `/api/registration-guidance/opd-schedule/${opdScheduleId}`
+    ] as const;
+    }
+
+
+export const getGetRegistrationGuidanceForOpdScheduleQueryOptions = <TData = Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>, TError = ErrorType<ErrorResponse>>(opdScheduleId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRegistrationGuidanceForOpdScheduleQueryKey(opdScheduleId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>> = ({ signal }) => getRegistrationGuidanceForOpdSchedule(opdScheduleId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: opdScheduleId !== null && opdScheduleId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRegistrationGuidanceForOpdScheduleQueryResult = NonNullable<Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>>
+export type GetRegistrationGuidanceForOpdScheduleQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get the override Registration Guidance row for an OPD schedule
+ */
+
+export function useGetRegistrationGuidanceForOpdSchedule<TData = Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>, TError = ErrorType<ErrorResponse>>(
+ opdScheduleId: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidanceForOpdSchedule>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRegistrationGuidanceForOpdScheduleQueryOptions(opdScheduleId,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetRegistrationGuidanceUrl = (id: number,) => {
+
+
+
+
+  return `/api/registration-guidance/${id}`
+}
+
+/**
+ * @summary Get a Registration Guidance row by id
+ */
+export const getRegistrationGuidance = async (id: number, options?: RequestInit): Promise<RegistrationGuidance> => {
+
+  return customFetch<RegistrationGuidance>(getGetRegistrationGuidanceUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetRegistrationGuidanceQueryKey = (id: number,) => {
+    return [
+    `/api/registration-guidance/${id}`
+    ] as const;
+    }
+
+
+export const getGetRegistrationGuidanceQueryOptions = <TData = Awaited<ReturnType<typeof getRegistrationGuidance>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRegistrationGuidanceQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRegistrationGuidance>>> = ({ signal }) => getRegistrationGuidance(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidance>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetRegistrationGuidanceQueryResult = NonNullable<Awaited<ReturnType<typeof getRegistrationGuidance>>>
+export type GetRegistrationGuidanceQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Get a Registration Guidance row by id
+ */
+
+export function useGetRegistrationGuidance<TData = Awaited<ReturnType<typeof getRegistrationGuidance>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getRegistrationGuidance>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetRegistrationGuidanceQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateRegistrationGuidanceUrl = (id: number,) => {
+
+
+
+
+  return `/api/registration-guidance/${id}`
+}
+
+/**
+ * @summary Update a Registration Guidance row
+ */
+export const updateRegistrationGuidance = async (id: number,
+    registrationGuidanceUpdate: RegistrationGuidanceUpdate, options?: RequestInit): Promise<RegistrationGuidance> => {
+
+  return customFetch<RegistrationGuidance>(getUpdateRegistrationGuidanceUrl(id),
+  {
+    ...options,
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(registrationGuidanceUpdate)
+  }
+);}
+
+
+
+
+export const getUpdateRegistrationGuidanceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRegistrationGuidance>>, TError,{id: number;data: BodyType<RegistrationGuidanceUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateRegistrationGuidance>>, TError,{id: number;data: BodyType<RegistrationGuidanceUpdate>}, TContext> => {
+
+const mutationKey = ['updateRegistrationGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateRegistrationGuidance>>, {id: number;data: BodyType<RegistrationGuidanceUpdate>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateRegistrationGuidance(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateRegistrationGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof updateRegistrationGuidance>>>
+    export type UpdateRegistrationGuidanceMutationBody = BodyType<RegistrationGuidanceUpdate>
+    export type UpdateRegistrationGuidanceMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Update a Registration Guidance row
+ */
+export const useUpdateRegistrationGuidance = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateRegistrationGuidance>>, TError,{id: number;data: BodyType<RegistrationGuidanceUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof updateRegistrationGuidance>>,
+        TError,
+        {id: number;data: BodyType<RegistrationGuidanceUpdate>},
+        TContext
+      > => {
+      return useMutation(getUpdateRegistrationGuidanceMutationOptions(options));
+    }
+
+export const getDeleteRegistrationGuidanceUrl = (id: number,) => {
+
+
+
+
+  return `/api/registration-guidance/${id}`
+}
+
+/**
+ * @summary Delete a Registration Guidance row
+ */
+export const deleteRegistrationGuidance = async (id: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getDeleteRegistrationGuidanceUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteRegistrationGuidanceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRegistrationGuidance>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteRegistrationGuidance>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['deleteRegistrationGuidance'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteRegistrationGuidance>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteRegistrationGuidance(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteRegistrationGuidanceMutationResult = NonNullable<Awaited<ReturnType<typeof deleteRegistrationGuidance>>>
+
+    export type DeleteRegistrationGuidanceMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete a Registration Guidance row
+ */
+export const useDeleteRegistrationGuidance = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteRegistrationGuidance>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteRegistrationGuidance>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getDeleteRegistrationGuidanceMutationOptions(options));
     }
 

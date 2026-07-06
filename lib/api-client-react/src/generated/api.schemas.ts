@@ -687,3 +687,102 @@ export interface OpdScheduleUpdate {
   lastVerifiedAt?: string | null;
 }
 
+export type RegistrationGuidanceStatus = typeof RegistrationGuidanceStatus[keyof typeof RegistrationGuidanceStatus];
+
+
+export const RegistrationGuidanceStatus = {
+  draft: 'draft',
+  published: 'published',
+} as const;
+
+export interface RegistrationGuidance {
+  id: number;
+  /** @nullable */
+  hospitalId: number | null;
+  /** @nullable */
+  hospitalName?: string | null;
+  /** @nullable */
+  hospitalSlug?: string | null;
+  /** @nullable */
+  opdScheduleId: number | null;
+  /** @nullable */
+  opdScheduleTitle?: string | null;
+  /** @nullable */
+  opdScheduleSlug?: string | null;
+  registrationTiming: string;
+  /** @nullable */
+  counterLocation?: string | null;
+  walkInAllowed: boolean;
+  onlineRegistrationAvailable: boolean;
+  /** @nullable */
+  onlinePortalUrl?: string | null;
+  /** @nullable */
+  documentsRequired?: string | null;
+  /** @nullable */
+  firstVisitInstructions?: string | null;
+  /** @nullable */
+  followUpVisitInstructions?: string | null;
+  /** @nullable */
+  patientTips?: string | null;
+  status: RegistrationGuidanceStatus;
+  verified: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RegistrationGuidanceInput {
+  /** @nullable */
+  hospitalId?: number | null;
+  /** @nullable */
+  opdScheduleId?: number | null;
+  /** @minLength 1 */
+  registrationTiming: string;
+  /** @nullable */
+  counterLocation?: string | null;
+  walkInAllowed?: boolean;
+  onlineRegistrationAvailable?: boolean;
+  /** @nullable */
+  onlinePortalUrl?: string | null;
+  /** @nullable */
+  documentsRequired?: string | null;
+  /** @nullable */
+  firstVisitInstructions?: string | null;
+  /** @nullable */
+  followUpVisitInstructions?: string | null;
+  /** @nullable */
+  patientTips?: string | null;
+  status?: RegistrationGuidanceStatus;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+
+export interface RegistrationGuidanceUpdate {
+  /** @nullable */
+  hospitalId?: number | null;
+  /** @nullable */
+  opdScheduleId?: number | null;
+  /** @minLength 1 */
+  registrationTiming?: string;
+  /** @nullable */
+  counterLocation?: string | null;
+  walkInAllowed?: boolean;
+  onlineRegistrationAvailable?: boolean;
+  /** @nullable */
+  onlinePortalUrl?: string | null;
+  /** @nullable */
+  documentsRequired?: string | null;
+  /** @nullable */
+  firstVisitInstructions?: string | null;
+  /** @nullable */
+  followUpVisitInstructions?: string | null;
+  /** @nullable */
+  patientTips?: string | null;
+  status?: RegistrationGuidanceStatus;
+  verified?: boolean;
+  /** @nullable */
+  lastVerifiedAt?: string | null;
+}
+

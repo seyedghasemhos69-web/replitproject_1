@@ -11,6 +11,7 @@ import { listPublishedFacilities } from "@/lib/facilities";
 import { listPublishedMedicalKnowledge } from "@/lib/medical-knowledge";
 import { listPublishedDoctors } from "@/lib/doctors";
 import { listPublishedOpdSchedules } from "@/lib/opd-schedules";
+import { listPublishedRegistrationGuidance } from "@/lib/registration-guidance";
 import {
   HospitalIcon,
   ClipboardIcon,
@@ -18,6 +19,7 @@ import {
   UserIcon,
   BookOpenIcon,
   FlaskIcon,
+  FileTextIcon,
 } from "@/components/icons";
 
 // FEATURE-002: Universal Healthcare Search Experience. Server Component.
@@ -45,7 +47,13 @@ import {
 // hospital/department/doctor name, title, and notes. OPD Schedules
 // intentionally do NOT appear on the Homepage — search, hospital pages,
 // department pages, doctor pages, and their own public page are the only
-// integration points.
+// integration points. Capability-010 added a Registration Guidance
+// section with real published Registration Guidance data (see
+// lib/registration-guidance.ts), matched the same way on registration
+// timing, documents required, and online portal URL. Registration
+// Guidance has no standalone public page — results deep-link to whichever
+// Hospital or OPD Schedule page owns the row (see the design doc referenced
+// in registration-guidance.ts).
 type SearchPageProps = {
   searchParams: Promise<{ q?: string }>;
 };
@@ -116,6 +124,16 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       (schedule.notes?.toLowerCase().includes(normalizedQuery) ?? false),
   );
 
+  const registrationGuidanceEntries = hasQuery ? await listPublishedRegistrationGuidance() : [];
+  const matchedRegistrationGuidance = registrationGuidanceEntries.filter(
+    (entry) =>
+      entry.registrationTiming.toLowerCase().includes(normalizedQuery) ||
+      (entry.documentsRequired?.toLowerCase().includes(normalizedQuery) ?? false) ||
+      (entry.onlinePortalUrl?.toLowerCase().includes(normalizedQuery) ?? false) ||
+      (entry.hospitalName?.toLowerCase().includes(normalizedQuery) ?? false) ||
+      (entry.opdScheduleTitle?.toLowerCase().includes(normalizedQuery) ?? false),
+  );
+
   return (
     <main className="flex min-h-screen flex-col gap-10 py-12">
       <Container className="flex flex-col items-center gap-6">
@@ -178,6 +196,36 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     }
                     meta={[schedule.hospitalName]}
                     actions={[{ label: "View Schedule", href: `/opd-schedules/${schedule.slug}` }]}
+                  />
+                ))}
+              </SearchResultSection>
+            )}
+
+            {matchedRegistrationGuidance.length > 0 && (
+              <SearchResultSection
+                id="search-registration-guidance-heading"
+                title="Registration Guidance"
+                description="Registration information related to your search."
+              >
+                {matchedRegistrationGuidance.map((entry) => (
+                  <SearchResultCard
+                    key={entry.id}
+                    icon={<FileTextIcon className="size-5" />}
+                    title={entry.hospitalName ? entry.hospitalName : (entry.opdScheduleTitle ?? "")}
+                    subtitle={entry.registrationTiming}
+                    meta={
+                      entry.opdScheduleTitle && entry.hospitalName
+                        ? [entry.opdScheduleTitle]
+                        : undefined
+                    }
+                    actions={[
+                      entry.hospitalId
+                        ? { label: "View Hospital", href: `/hospitals/${entry.hospitalSlug}` }
+                        : {
+                            label: "View Schedule",
+                            href: `/opd-schedules/${entry.opdScheduleSlug}`,
+                          },
+                    ]}
                   />
                 ))}
               </SearchResultSection>

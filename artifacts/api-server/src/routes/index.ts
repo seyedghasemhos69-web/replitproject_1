@@ -7,6 +7,7 @@ import facilitiesRouter from "./facilities";
 import medicalKnowledgeRouter from "./medical-knowledge";
 import doctorsRouter from "./doctors";
 import opdSchedulesRouter from "./opd-schedules";
+import registrationGuidanceRouter from "./registration-guidance";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(facilitiesRouter);
 router.use(medicalKnowledgeRouter);
 router.use(doctorsRouter);
 router.use(opdSchedulesRouter);
+router.use(registrationGuidanceRouter);
 
 export default router;

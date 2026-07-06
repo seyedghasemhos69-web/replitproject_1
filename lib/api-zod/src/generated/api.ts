@@ -2200,3 +2200,238 @@ export const SetSlotsForOpdScheduleResponseItem = zod.object({
 export const SetSlotsForOpdScheduleResponse = zod.array(SetSlotsForOpdScheduleResponseItem)
 
 
+/**
+ * @summary List all Registration Guidance rows
+ */
+export const ListRegistrationGuidanceResponseItem = zod.object({
+  "id": zod.number(),
+  "hospitalId": zod.number().nullable(),
+  "hospitalName": zod.string().nullish(),
+  "hospitalSlug": zod.string().nullish(),
+  "opdScheduleId": zod.number().nullable(),
+  "opdScheduleTitle": zod.string().nullish(),
+  "opdScheduleSlug": zod.string().nullish(),
+  "registrationTiming": zod.string(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListRegistrationGuidanceResponse = zod.array(ListRegistrationGuidanceResponseItem)
+
+
+/**
+ * @summary Create a Registration Guidance row
+ */
+
+
+
+export const CreateRegistrationGuidanceBody = zod.object({
+  "hospitalId": zod.number().nullish(),
+  "opdScheduleId": zod.number().nullish(),
+  "registrationTiming": zod.string().min(1),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean().optional(),
+  "onlineRegistrationAvailable": zod.boolean().optional(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const CreateRegistrationGuidanceResponse = zod.object({
+  "id": zod.number(),
+  "hospitalId": zod.number().nullable(),
+  "hospitalName": zod.string().nullish(),
+  "hospitalSlug": zod.string().nullish(),
+  "opdScheduleId": zod.number().nullable(),
+  "opdScheduleTitle": zod.string().nullish(),
+  "opdScheduleSlug": zod.string().nullish(),
+  "registrationTiming": zod.string(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get the Hospital-level Registration Guidance row for a hospital
+ */
+export const GetRegistrationGuidanceForHospitalParams = zod.object({
+  "hospitalId": zod.coerce.number()
+})
+
+export const GetRegistrationGuidanceForHospitalResponse = zod.object({
+  "id": zod.number(),
+  "hospitalId": zod.number().nullable(),
+  "hospitalName": zod.string().nullish(),
+  "hospitalSlug": zod.string().nullish(),
+  "opdScheduleId": zod.number().nullable(),
+  "opdScheduleTitle": zod.string().nullish(),
+  "opdScheduleSlug": zod.string().nullish(),
+  "registrationTiming": zod.string(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get the override Registration Guidance row for an OPD schedule
+ */
+export const GetRegistrationGuidanceForOpdScheduleParams = zod.object({
+  "opdScheduleId": zod.coerce.number()
+})
+
+export const GetRegistrationGuidanceForOpdScheduleResponse = zod.object({
+  "id": zod.number(),
+  "hospitalId": zod.number().nullable(),
+  "hospitalName": zod.string().nullish(),
+  "hospitalSlug": zod.string().nullish(),
+  "opdScheduleId": zod.number().nullable(),
+  "opdScheduleTitle": zod.string().nullish(),
+  "opdScheduleSlug": zod.string().nullish(),
+  "registrationTiming": zod.string(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Get a Registration Guidance row by id
+ */
+export const GetRegistrationGuidanceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetRegistrationGuidanceResponse = zod.object({
+  "id": zod.number(),
+  "hospitalId": zod.number().nullable(),
+  "hospitalName": zod.string().nullish(),
+  "hospitalSlug": zod.string().nullish(),
+  "opdScheduleId": zod.number().nullable(),
+  "opdScheduleTitle": zod.string().nullish(),
+  "opdScheduleSlug": zod.string().nullish(),
+  "registrationTiming": zod.string(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Update a Registration Guidance row
+ */
+export const UpdateRegistrationGuidanceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+
+
+
+export const UpdateRegistrationGuidanceBody = zod.object({
+  "hospitalId": zod.number().nullish(),
+  "opdScheduleId": zod.number().nullish(),
+  "registrationTiming": zod.string().min(1).optional(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean().optional(),
+  "onlineRegistrationAvailable": zod.boolean().optional(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']).optional(),
+  "verified": zod.boolean().optional(),
+  "lastVerifiedAt": zod.coerce.date().nullish()
+})
+
+export const UpdateRegistrationGuidanceResponse = zod.object({
+  "id": zod.number(),
+  "hospitalId": zod.number().nullable(),
+  "hospitalName": zod.string().nullish(),
+  "hospitalSlug": zod.string().nullish(),
+  "opdScheduleId": zod.number().nullable(),
+  "opdScheduleTitle": zod.string().nullish(),
+  "opdScheduleSlug": zod.string().nullish(),
+  "registrationTiming": zod.string(),
+  "counterLocation": zod.string().nullish(),
+  "walkInAllowed": zod.boolean(),
+  "onlineRegistrationAvailable": zod.boolean(),
+  "onlinePortalUrl": zod.string().nullish(),
+  "documentsRequired": zod.string().nullish(),
+  "firstVisitInstructions": zod.string().nullish(),
+  "followUpVisitInstructions": zod.string().nullish(),
+  "patientTips": zod.string().nullish(),
+  "status": zod.enum(['draft', 'published']),
+  "verified": zod.boolean(),
+  "lastVerifiedAt": zod.coerce.date().nullish(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete a Registration Guidance row
+ */
+export const DeleteRegistrationGuidanceParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const DeleteRegistrationGuidanceResponse = zod.void()
+
+

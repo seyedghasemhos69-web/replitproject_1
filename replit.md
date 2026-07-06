@@ -5,7 +5,9 @@ healthcare platform. Most product requirements, healthcare workflows, and UI
 pages are not yet designed. The first backend capability — Hospital
 Management (Capability-001) — has been implemented as the initial database
 entity, CRUD API, and admin UI; everything else is still scaffold for future
-modules to build on top of.
+modules to build on top of. Capability-010 (ATLAS-010, Registration
+Guidance Management) added a richer registration-guidance record that
+attaches to either a Hospital or a specific OPD Schedule.
 
 ## Run & Operate
 
@@ -27,8 +29,8 @@ modules to build on top of.
   superseded starting point
 - API: Express 5 (`artifacts/api-server`)
 - DB: PostgreSQL + Drizzle ORM (entities: hospitals, departments, doctors,
-  facilities, guides, medical knowledge, OPD schedules — see
-  `lib/db/src/schema/`)
+  facilities, guides, medical knowledge, OPD schedules, registration
+  guidance — see `lib/db/src/schema/`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle) for the API server; Next.js build for the frontend
@@ -51,6 +53,9 @@ modules to build on top of.
 - `artifacts/atlas-next/app/admin/hospitals/` — minimal internal Hospital
   Management admin page (list/create/delete), unauthenticated, no styling
   polish by design.
+- `artifacts/atlas-next/app/admin/registration-guidance/` — minimal
+  internal Registration Guidance Management admin page, same pattern as
+  the other admin pages.
 - See the root `README.md` for the full repository layout diagram.
 
 ## Architecture decisions
@@ -71,18 +76,31 @@ modules to build on top of.
   layer, and thin route handlers. Follow this same layering for future
   entities (departments, doctors, OPD schedules) rather than inventing a
   new pattern per entity.
+- Registration Guidance (Capability-010) attaches to exactly one owner —
+  either a Hospital (general/default) or a specific OPD Schedule
+  (override) — enforced via a `.refine()` XOR check in
+  `artifacts/api-server/src/validators/registration-guidance.ts`, not at
+  the DB constraint level. Resolution for an OPD Schedule page is
+  whole-row precedence (its own row if present, else its hospital's row),
+  never a field-by-field merge — see
+  `artifacts/atlas-next/lib/registration-guidance.ts`.
 - Code quality tooling (ESLint flat config, Prettier, EditorConfig) is
   configured once at the workspace root and applies to every artifact/lib,
   rather than duplicated per package.
 
 ## Product
 
-Mostly not yet defined. The only implemented entity is Hospital (stable,
-relatively-static fields only — see `lib/db/src/schema/hospitals.ts`), with
-CRUD API endpoints and a minimal unauthenticated `/admin/hospitals` page in
-`atlas-next`. Departments, doctors, OPD schedules, search, auth, and AI are
-explicitly out of scope until requested — do not scaffold them ahead of
-design decisions.
+Mostly not yet defined. Implemented entities so far: Hospital (stable,
+relatively-static fields only — see `lib/db/src/schema/hospitals.ts`),
+Departments, Doctors, Facilities, Guides, Medical Knowledge, OPD Schedules,
+and Registration Guidance (Capability-010, ATLAS-010) — each with CRUD API
+endpoints and a minimal unauthenticated `/admin/*` page in `atlas-next`.
+Registration Guidance has no standalone public page or homepage
+integration by design — it only appears as a section on the Hospital page
+and the OPD Schedule page (whichever owns the row), plus a Search result.
+It explicitly excludes appointment booking, queue/token numbers, payments,
+insurance, and notifications. Auth and AI are explicitly out of scope until
+requested — do not scaffold them ahead of design decisions.
 
 ## User preferences
 

@@ -6,6 +6,7 @@ import { EntityHeader } from "@/components/entity-header";
 import { EntitySection } from "@/components/entity-section";
 import { HospitalIcon, ClockIcon, BookOpenIcon } from "@/components/icons";
 import { getPublishedOpdScheduleBySlug } from "@/lib/opd-schedules";
+import { getRegistrationGuidanceForOpdScheduleWithFallback } from "@/lib/registration-guidance";
 import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/lib/seo";
 
 // Capability-009 (ATLAS-009): Public OPD Schedule page. Server Component.
@@ -14,6 +15,15 @@ import { buildEntityMetadata, notFoundMetadata, errorFallbackMetadata } from "@/
 // Department and/or Doctor Affiliation refining it further — this page
 // renders whichever context fields are present rather than assuming all
 // three.
+//
+// Capability-010 (ATLAS-010) added the "Registration Guidance" section
+// below, resolved via whole-row precedence: this schedule's own
+// Registration Guidance override if it has one, otherwise its hospital's
+// general Registration Guidance row. That's a separate, richer record from
+// the "Registration" section already above it, which just shows this
+// schedule's own registrationRequired/onlineRegistrationAvailable flags —
+// both sections are kept, not merged (see
+// docs/ATLAS-010-REGISTRATION-PATIENT-JOURNEY-DOMAIN-DESIGN.md).
 //
 // Out of scope: appointment booking, patient queue/token numbers, calendar
 // recurrence, holiday overrides, doctor leave, weekly rotation,
@@ -58,6 +68,11 @@ export default async function OpdSchedulePage({ params }: OpdSchedulePageProps) 
     if (a.dayOfWeek !== b.dayOfWeek) return a.dayOfWeek - b.dayOfWeek;
     return a.startTime.localeCompare(b.startTime);
   });
+
+  const registrationGuidance = await getRegistrationGuidanceForOpdScheduleWithFallback(
+    schedule.id,
+    schedule.hospitalId,
+  );
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -153,6 +168,71 @@ export default async function OpdSchedulePage({ params }: OpdSchedulePageProps) 
             <p className="mt-3 max-w-2xl whitespace-pre-wrap text-muted-foreground">
               {schedule.notes}
             </p>
+          </EntitySection>
+        </Container>
+      )}
+
+      {registrationGuidance && (
+        <Container>
+          <EntitySection id="opd-registration-guidance-heading" title="Registration Guidance">
+            <div className="mt-3 flex max-w-2xl flex-col gap-3 text-muted-foreground">
+              <p>
+                <span className="font-medium text-card-foreground">Registration Timing: </span>
+                {registrationGuidance.registrationTiming}
+              </p>
+              {registrationGuidance.counterLocation && (
+                <p>
+                  <span className="font-medium text-card-foreground">Counter Location: </span>
+                  {registrationGuidance.counterLocation}
+                </p>
+              )}
+              <p>
+                {registrationGuidance.walkInAllowed
+                  ? "Walk-in registration is allowed."
+                  : "Walk-in registration is not allowed."}
+              </p>
+              <p>
+                {registrationGuidance.onlineRegistrationAvailable
+                  ? "Online registration is available."
+                  : "Online registration is not available."}
+                {registrationGuidance.onlineRegistrationAvailable &&
+                  registrationGuidance.onlinePortalUrl && (
+                    <>
+                      {" "}
+                      <Link
+                        href={registrationGuidance.onlinePortalUrl}
+                        className="text-primary hover:underline"
+                      >
+                        Register online
+                      </Link>
+                    </>
+                  )}
+              </p>
+              {registrationGuidance.documentsRequired && (
+                <p>
+                  <span className="font-medium text-card-foreground">Documents Required: </span>
+                  {registrationGuidance.documentsRequired}
+                </p>
+              )}
+              {registrationGuidance.firstVisitInstructions && (
+                <p>
+                  <span className="font-medium text-card-foreground">First-Time Visitors: </span>
+                  {registrationGuidance.firstVisitInstructions}
+                </p>
+              )}
+              {registrationGuidance.followUpVisitInstructions && (
+                <p>
+                  <span className="font-medium text-card-foreground">Follow-up Visits: </span>
+                  {registrationGuidance.followUpVisitInstructions}
+                </p>
+              )}
+              {registrationGuidance.patientTips && (
+                <p>
+                  <span className="font-medium text-card-foreground">Patient Tips: </span>
+                  {registrationGuidance.patientTips}
+                </p>
+              )}
+            </div>
           </EntitySection>
         </Container>
       )}

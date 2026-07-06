@@ -30,6 +30,7 @@ export * from "./doctors";
 export * from "./doctor-affiliations";
 export * from "./opd-schedules";
 export * from "./opd-schedule-slots";
+export * from "./registration-guidance";
 
 // TODO(Capability-010+): a future canonical Procedure/Service entity (MRI,
 // CT Scan, Dialysis, etc.) should follow the same entity+join-table

@@ -24,6 +24,8 @@ tags:
     description: Doctor management operations
   - name: opd-schedules
     description: OPD Schedule management operations
+  - name: registration-guidance
+    description: Registration Guidance management operations
 paths:
   /healthz:
     get:
@@ -1710,6 +1712,169 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /registration-guidance:
+    get:
+      operationId: listRegistrationGuidance
+      tags: [registration-guidance]
+      summary: List all Registration Guidance rows
+      responses:
+        "200":
+          description: List of Registration Guidance rows
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RegistrationGuidance"
+    post:
+      operationId: createRegistrationGuidance
+      tags: [registration-guidance]
+      summary: Create a Registration Guidance row
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationGuidanceInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationGuidance"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /registration-guidance/hospital/{hospitalId}:
+    get:
+      operationId: getRegistrationGuidanceForHospital
+      tags: [hospitals, registration-guidance]
+      summary: Get the Hospital-level Registration Guidance row for a hospital
+      parameters:
+        - name: hospitalId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Registration Guidance found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationGuidance"
+        "404":
+          description: No Registration Guidance for this hospital
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /registration-guidance/opd-schedule/{opdScheduleId}:
+    get:
+      operationId: getRegistrationGuidanceForOpdSchedule
+      tags: [opd-schedules, registration-guidance]
+      summary: Get the override Registration Guidance row for an OPD schedule
+      parameters:
+        - name: opdScheduleId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Registration Guidance found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationGuidance"
+        "404":
+          description: No Registration Guidance override for this OPD schedule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /registration-guidance/{id}:
+    get:
+      operationId: getRegistrationGuidance
+      tags: [registration-guidance]
+      summary: Get a Registration Guidance row by id
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Registration Guidance found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationGuidance"
+        "404":
+          description: Registration Guidance not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateRegistrationGuidance
+      tags: [registration-guidance]
+      summary: Update a Registration Guidance row
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationGuidanceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RegistrationGuidance"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Registration Guidance not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteRegistrationGuidance
+      tags: [registration-guidance]
+      summary: Delete a Registration Guidance row
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Registration Guidance not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     HealthStatus:
@@ -2921,6 +3086,146 @@ components:
           type: ["string", "null"]
         seoDescription:
           type: ["string", "null"]
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    # Registration Guidance Management (Capability-010, ATLAS-010).
+    #
+    # Domain model approved in
+    # docs/ATLAS-010-REGISTRATION-PATIENT-JOURNEY-DOMAIN-DESIGN.md. Attaches to
+    # exactly one of hospitalId/opdScheduleId — enforced in the API layer
+    # (validators/routes), not this schema. Whole-row precedence resolution
+    # (OPD Schedule's own row wins over its hospital's row) lives in the
+    # atlas-next data layer, not the API. Explicitly out of scope: live token
+    # numbers/queue position, appointment booking, payment, notifications,
+    # insurance verification, patient login/auth.
+    RegistrationGuidanceStatus:
+      type: string
+      enum: [draft, published]
+    RegistrationGuidance:
+      type: object
+      required:
+        - id
+        - hospitalId
+        - opdScheduleId
+        - registrationTiming
+        - walkInAllowed
+        - onlineRegistrationAvailable
+        - status
+        - verified
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+        hospitalId:
+          type: ["integer", "null"]
+        hospitalName:
+          type: ["string", "null"]
+        hospitalSlug:
+          type: ["string", "null"]
+        opdScheduleId:
+          type: ["integer", "null"]
+        opdScheduleTitle:
+          type: ["string", "null"]
+        opdScheduleSlug:
+          type: ["string", "null"]
+        registrationTiming:
+          type: string
+        counterLocation:
+          type: ["string", "null"]
+        walkInAllowed:
+          type: boolean
+        onlineRegistrationAvailable:
+          type: boolean
+        onlinePortalUrl:
+          type: ["string", "null"]
+        documentsRequired:
+          type: ["string", "null"]
+        firstVisitInstructions:
+          type: ["string", "null"]
+        followUpVisitInstructions:
+          type: ["string", "null"]
+        patientTips:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/RegistrationGuidanceStatus"
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    RegistrationGuidanceInput:
+      type: object
+      required:
+        - registrationTiming
+      properties:
+        hospitalId:
+          type: ["integer", "null"]
+        opdScheduleId:
+          type: ["integer", "null"]
+        registrationTiming:
+          type: string
+          minLength: 1
+        counterLocation:
+          type: ["string", "null"]
+        walkInAllowed:
+          type: boolean
+        onlineRegistrationAvailable:
+          type: boolean
+        onlinePortalUrl:
+          type: ["string", "null"]
+        documentsRequired:
+          type: ["string", "null"]
+        firstVisitInstructions:
+          type: ["string", "null"]
+        followUpVisitInstructions:
+          type: ["string", "null"]
+        patientTips:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/RegistrationGuidanceStatus"
+        verified:
+          type: boolean
+        lastVerifiedAt:
+          type: ["string", "null"]
+          format: date-time
+    RegistrationGuidanceUpdate:
+      type: object
+      properties:
+        hospitalId:
+          type: ["integer", "null"]
+        opdScheduleId:
+          type: ["integer", "null"]
+        registrationTiming:
+          type: string
+          minLength: 1
+        counterLocation:
+          type: ["string", "null"]
+        walkInAllowed:
+          type: boolean
+        onlineRegistrationAvailable:
+          type: boolean
+        onlinePortalUrl:
+          type: ["string", "null"]
+        documentsRequired:
+          type: ["string", "null"]
+        firstVisitInstructions:
+          type: ["string", "null"]
+        followUpVisitInstructions:
+          type: ["string", "null"]
+        patientTips:
+          type: ["string", "null"]
+        status:
+          $ref: "#/components/schemas/RegistrationGuidanceStatus"
         verified:
           type: boolean
         lastVerifiedAt:

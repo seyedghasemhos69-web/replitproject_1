@@ -16,6 +16,7 @@ import { listPublishedDepartmentsForHospital } from "@/lib/departments";
 import { listPublishedFacilitiesForHospital } from "@/lib/facilities";
 import { listPublishedDoctorsForHospital } from "@/lib/doctors";
 import { listPublishedOpdSchedulesForHospital } from "@/lib/opd-schedules";
+import { getRegistrationGuidanceForHospital } from "@/lib/registration-guidance";
 import {
   ClipboardIcon,
   MapPinIcon,
@@ -49,10 +50,15 @@ import { formatDate } from "@/lib/format-date";
 // grid below when the hospital has no linked facilities). Capability-009
 // connected the "OPD Information" section to real published OPD Schedule
 // data for this hospital via lib/opd-schedules.ts (hides the section
-// entirely when the hospital has no published schedules). Everything else
-// below the header — FAQs, related hospitals — remains placeholder content
-// by design; those entities don't exist yet (see the summary of future
-// integration points).
+// entirely when the hospital has no published schedules). Capability-010
+// added the "Registration Guidance" section, connected to real published
+// Registration Guidance data via lib/registration-guidance.ts (hides the
+// section entirely when the hospital has none) — this is the richer,
+// authoritative registration record; it's separate from the boolean
+// "registration required" flags already shown per-schedule in OPD
+// Information above. Everything else below the header — FAQs, related
+// hospitals — remains placeholder content by design; those entities don't
+// exist yet (see the summary of future integration points).
 type HospitalPageProps = {
   params: Promise<{ slug: string }>;
 };
@@ -166,6 +172,7 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
   const hospitalFacilities = await listPublishedFacilitiesForHospital(hospital.id);
   const hospitalDoctors = await listPublishedDoctorsForHospital(hospital.id);
   const hospitalOpdSchedules = await listPublishedOpdSchedulesForHospital(hospital.id);
+  const registrationGuidance = await getRegistrationGuidanceForHospital(hospital.id);
 
   return (
     <main className="flex min-h-screen flex-col gap-10 py-10">
@@ -250,6 +257,81 @@ export default async function HospitalPage({ params }: HospitalPageProps) {
                 actions={[{ label: "View Schedule", href: `/opd-schedules/${schedule.slug}` }]}
               />
             ))}
+          </SearchResultSection>
+        </Container>
+      )}
+
+      {registrationGuidance && (
+        <Container>
+          <SearchResultSection
+            id="hospital-registration-guidance-heading"
+            title="Registration Guidance"
+            description="How to register for outpatient visits at this hospital."
+          >
+            <SearchResultCard
+              icon={<ClockIcon className="size-5" />}
+              title="Registration Timing"
+              subtitle={registrationGuidance.registrationTiming}
+            />
+            {registrationGuidance.counterLocation && (
+              <SearchResultCard
+                icon={<MapPinIcon className="size-5" />}
+                title="Counter Location"
+                subtitle={registrationGuidance.counterLocation}
+              />
+            )}
+            <SearchResultCard
+              icon={<ClipboardIcon className="size-5" />}
+              title="Walk-in Registration"
+              subtitle={
+                registrationGuidance.walkInAllowed
+                  ? "Walk-in registration is allowed."
+                  : "Walk-in registration is not allowed."
+              }
+            />
+            <SearchResultCard
+              icon={<CalendarIcon className="size-5" />}
+              title="Online Registration"
+              subtitle={
+                registrationGuidance.onlineRegistrationAvailable
+                  ? "Online registration is available."
+                  : "Online registration is not available."
+              }
+              actions={
+                registrationGuidance.onlineRegistrationAvailable &&
+                registrationGuidance.onlinePortalUrl
+                  ? [{ label: "Register Online", href: registrationGuidance.onlinePortalUrl }]
+                  : undefined
+              }
+            />
+            {registrationGuidance.documentsRequired && (
+              <SearchResultCard
+                icon={<FileTextIcon className="size-5" />}
+                title="Documents Required"
+                subtitle={registrationGuidance.documentsRequired}
+              />
+            )}
+            {registrationGuidance.firstVisitInstructions && (
+              <SearchResultCard
+                icon={<FileTextIcon className="size-5" />}
+                title="First-Time Visitors"
+                subtitle={registrationGuidance.firstVisitInstructions}
+              />
+            )}
+            {registrationGuidance.followUpVisitInstructions && (
+              <SearchResultCard
+                icon={<FileTextIcon className="size-5" />}
+                title="Follow-up Visits"
+                subtitle={registrationGuidance.followUpVisitInstructions}
+              />
+            )}
+            {registrationGuidance.patientTips && (
+              <SearchResultCard
+                icon={<FileTextIcon className="size-5" />}
+                title="Patient Tips"
+                subtitle={registrationGuidance.patientTips}
+              />
+            )}
           </SearchResultSection>
         </Container>
       )}
