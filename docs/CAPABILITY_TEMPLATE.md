@@ -1,6 +1,6 @@
 # Capability Template
 
-This document describes the step-by-step pattern used by every backend capability in Atlas. All five current capabilities (Hospital, Guide, Department, Facility, Medical Knowledge) follow this pattern. New capabilities should follow it too rather than inventing a new approach per entity.
+This document describes the step-by-step pattern used by every backend capability in Atlas. Every capability built so far (Hospital, Guide, Department, Facility, Medical Knowledge, Doctor, OPD Schedule, Registration Guidance — see `docs/PROJECT_CONTEXT.md` → "Capability Status" for the full list) follows this pattern. New capabilities should follow it too rather than inventing a new approach per entity.
 
 ---
 

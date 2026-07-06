@@ -1,6 +1,6 @@
 # Architecture
 
-This document describes the current architecture of the Atlas platform as of ATLAS-007. It reflects the code that exists, not future plans.
+This document describes the current architecture of the Atlas platform as of ATLAS-010. It reflects the code that exists, not future plans.
 
 ---
 
@@ -10,8 +10,7 @@ This document describes the current architecture of the Atlas platform as of ATL
 artifacts-monorepo/
 ├── artifacts/
 │   ├── api-server/          # Express 5 API server (port 5000, served at /api)
-│   ├── atlas-next/          # Next.js 15 public frontend (served at /atlas-next)
-│   ├── atlas-web/           # React + Vite internal frontend (served at /)
+│   ├── atlas-next/          # Next.js 15 frontend — public site + /admin/* (served at /atlas-next)
 │   └── mockup-sandbox/      # Component preview server (canvas / design exploration)
 ├── lib/
 │   ├── api-spec/            # OpenAPI 3.1 spec — single source of truth for all API contracts
@@ -23,6 +22,10 @@ artifacts-monorepo/
 └── pnpm-workspace.yaml      # Workspace config, dependency catalog, version pins
 ```
 
+`atlas-next` is the only frontend. An earlier React + Vite scaffold
+(`atlas-web`) was removed by the user as an older, superseded starting
+point — it no longer exists in the repository.
+
 ## Service Routing
 
 A global reverse proxy routes traffic by path. Services declare their paths in `.replit-artifact/artifact.toml`.
@@ -31,7 +34,6 @@ A global reverse proxy routes traffic by path. Services declare their paths in `
 |---|---|
 | `/api` | `artifacts/api-server` |
 | `/atlas-next` | `artifacts/atlas-next` |
-| `/` | `artifacts/atlas-web` |
 
 Routes are matched most-specific-first. A service receives its full path unchanged (no path stripping). Browser-side `fetch("/api/...")` works from any frontend without any proxy config.
 
@@ -113,14 +115,26 @@ lib/                  # Server-side data access wrappers (never imported by brow
 
 | Entity | Capability | Has public page | Search integration | Hospital relation | Notes |
 |---|---|---|---|---|---|
-| Hospital | ATLAS-001 | Yes (`/hospitals/[slug]`) | Yes | — | Base entity |
+| Hospital | ATLAS-001 | Yes (`/hospitals/[slug]`) | Yes | — | Base entity; predates `status`/SEO fields |
 | Guide | ATLAS-003 | Yes (`/guides/[slug]`) | Yes | Many-to-many | |
 | Department | ATLAS-004 | Yes (`/departments/[slug]`) | Yes | Many-to-many | |
 | Facility | ATLAS-005 | Yes (`/facilities/[slug]`) | Yes | Many-to-many | |
 | Medical Knowledge | ATLAS-006 | Yes (`/medical-knowledge/[slug]`) | Yes | None | Many-to-many to Dept + Guide |
+| Doctor | ATLAS-008 | Yes (`/doctors/[slug]`) | Yes | Via `doctor_affiliations` (doctor × hospital × optional department) | |
+| OPD Schedule | ATLAS-009 | Yes (`/opd-schedules/[slug]`) | Yes | Via Doctor Affiliation | Has child `opd_schedule_slots` table |
+| Registration Guidance | ATLAS-010 | No standalone page (by design) | Yes (deep-links to owner) | Owned by Hospital **or** OPD Schedule (XOR) | See `.agents/memory/registration-guidance-domain.md` |
+
+See `docs/PROJECT_CONTEXT.md` → "Capability Status" for what each
+capability introduced, and → "Entity Relationships" for the full
+ownership/cardinality table.
 
 ---
 
 ## What Does Not Exist Yet
 
-Authentication, authorization, AI/chatbot, Doctors, OPD schedules, Procedures, Insurance, and any real-time or user-specific data are explicitly out of scope until a capability request introduces them.
+Authentication, authorization, AI/chatbot, appointment booking,
+queue/token numbers, payments, insurance, notifications, a canonical
+Procedure/Service entity, and any real-time or user-specific data are
+explicitly out of scope until a capability request introduces them. See
+`docs/PROJECT_CONTEXT.md` → "Things Intentionally Not Built" for the full,
+current list.

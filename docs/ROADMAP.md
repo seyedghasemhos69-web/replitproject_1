@@ -16,6 +16,13 @@ This document describes the current state of the platform and the general direct
 | ATLAS-005 | Facility | Complete — CRUD API, public page, admin page, hospital association, search |
 | ATLAS-006 | Medical Knowledge | Complete — CRUD API, public page, admin page, dept+guide associations, search |
 | ATLAS-007 | Platform Foundation Sprint | Complete — shared SEO/date/section/header/admin components, architecture docs |
+| ATLAS-008 | Doctor | Complete — CRUD API, public page, admin page, doctor-affiliation join (hospital + optional department), search |
+| ATLAS-009 | OPD Schedule | Complete — CRUD API, public page, admin page, child schedule-slot table, search |
+| ATLAS-010 | Registration Guidance | Complete — CRUD API, admin page, section on Hospital page and OPD Schedule page (XOR ownership, whole-row fallback), search — no standalone page or homepage integration by design |
+
+There is no ATLAS-002 in this repository's history; capability numbers
+are assigned as work is requested and are not guaranteed to be
+contiguous.
 
 ---
 
@@ -40,12 +47,6 @@ The following are recognized as likely future needs but have not been designed o
 
 **Authentication and Authorization**
 Every admin page currently has a TODO comment noting that it should be gated behind an admin check once auth exists. No auth system has been chosen or scaffolded. Do not implement until requested.
-
-**Doctors**
-Referenced as placeholder data on the Hospital profile page. No entity, schema, or API exists. Do not scaffold until requested.
-
-**OPD Schedules**
-Referenced as placeholder data on the Hospital profile page and in the Search page's hardcoded "OPD Information" section. No entity, schema, or API exists.
 
 **Search Ranking**
 The current search is case-insensitive substring matching with no ranking. Full-text search, relevance scoring, or AI-assisted search are not implemented.
