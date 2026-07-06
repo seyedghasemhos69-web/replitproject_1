@@ -2,9 +2,8 @@
 //
 // TODO(architecture): no icon package (e.g. lucide-react) is installed in
 // this app yet — FEATURE-001 explicitly disallows installing packages. If
-// a broader icon need shows up later, evaluate adopting the same icon
-// library as artifacts/atlas-web for visual consistency instead of
-// growing this file indefinitely.
+// a broader icon need shows up later, evaluate adopting a proper icon
+// library instead of growing this file indefinitely.
 import type { SVGProps } from "react";
 
 export function SearchIcon(props: SVGProps<SVGSVGElement>) {

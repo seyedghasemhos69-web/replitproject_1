@@ -5,9 +5,6 @@ import "./globals.css";
 // Root layout is a Server Component by default (no "use client" directive).
 // Keep it that way — only mark a component "use client" when it needs
 // browser-only APIs (state, effects, event handlers, context).
-//
-// Font matches the existing Vite app (artifacts/atlas-web) for visual
-// consistency across the two frontends during the transition period.
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
   subsets: ["latin"],

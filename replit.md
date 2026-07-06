@@ -9,7 +9,7 @@ modules to build on top of.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/atlas-web run dev` — run the frontend web app
+- `pnpm --filter @workspace/atlas-next run dev` — run the frontend web app (public site + admin UI)
 - `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
@@ -22,23 +22,25 @@ modules to build on top of.
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- Frontend: React + Vite (`artifacts/atlas-web`)
+- Frontend: Next.js (`artifacts/atlas-next`) — the only frontend; the earlier
+  Vite scaffold (`artifacts/atlas-web`) was removed by the user as an older,
+  superseded starting point
 - API: Express 5 (`artifacts/api-server`)
-- DB: PostgreSQL + Drizzle ORM (`hospitals` table defined; see `lib/db/src/schema/hospitals.ts`)
+- DB: PostgreSQL + Drizzle ORM (entities: hospitals, departments, doctors,
+  facilities, guides, medical knowledge, OPD schedules — see
+  `lib/db/src/schema/`)
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle) for the API server; Vite static build for the frontend
+- Build: esbuild (CJS bundle) for the API server; Next.js build for the frontend
 - Code quality: ESLint (flat config) + Prettier + EditorConfig, shared across the whole workspace
 
 ## Where things live
 
-- `artifacts/atlas-web/src/` — frontend app, organized by responsibility:
-  `app/` (routing & providers), `pages/` (route components), `components/`
-  (shared UI, including the `components/ui` shadcn primitives), `features/`
-  (vertical feature modules — empty until real features exist), `services/`
-  (data-access layer), `lib/` (thin third-party wrappers), `hooks/` (shared
-  hooks), `types/` (shared types), `utils/` (pure helpers), `config/` (app
-  config, incl. validated env access in `config/env.ts`).
+- `artifacts/atlas-next/` — Next.js frontend: `app/` holds both the public
+  site (hospitals, departments, doctors, facilities, guides, medical
+  knowledge, OPD schedules, search) and the unauthenticated `/admin/*` CRUD
+  pages for each entity; `lib/` holds server-side data-access helpers that
+  call the API server; `components/` holds shared UI.
 - `artifacts/api-server/src/` — Express app: `routes/` (thin handlers),
   `repositories/` (pure data access, no business logic),
   `validators/` (stable re-export of the generated `@workspace/api-zod`
@@ -93,9 +95,6 @@ design decisions.
 
 ## Gotchas
 
-- `artifacts/atlas-web/.env.example` documents client env vars; only
-  `VITE_`-prefixed variables are exposed to browser code by Vite. Add new
-  vars to both `.env.example` and `src/config/env.ts`'s schema together.
 - The database is provisioned and has a `hospitals` table. Run
   `pnpm --filter @workspace/db run push` after any schema change in
   `lib/db/src/schema/`.

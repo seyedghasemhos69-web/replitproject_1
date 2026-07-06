@@ -25,7 +25,7 @@ Each artifact (app) is run via its own dev command — see `replit.md` →
 ```text
 artifacts/            # Deployable applications (each is its own package)
   api-server/          # Express API server
-  atlas-web/            # Frontend web application (React + Vite)
+  atlas-next/           # Frontend web application (Next.js) — public site + admin UI
   mockup-sandbox/       # Design/prototyping sandbox (not shipped)
 lib/                   # Shared libraries used across artifacts
   api-spec/             # OpenAPI contract (source of truth for API shape)
@@ -38,30 +38,22 @@ eslint.config.js       # Workspace-wide ESLint (flat config)
 .editorconfig           # Editor defaults shared across all IDEs
 ```
 
-### `artifacts/atlas-web/src/` structure
+### `artifacts/atlas-next/` structure
 
-The frontend app is organized by responsibility so future modules have an
-obvious place to go without refactoring:
+The frontend app is a Next.js app organized by responsibility so future
+modules have an obvious place to go without refactoring:
 
 ```text
-src/
-  app/          # Routing, providers, and app-shell composition
-  pages/        # Route-level page components
-  components/   # Shared, reusable UI components (includes components/ui — shadcn primitives)
-  features/     # Vertical, self-contained feature modules (empty until real features exist)
-  services/     # Data-access layer — wraps API calls / generated hooks
-  lib/          # Thin wrappers/configuration around third-party libraries
-  hooks/        # Shared custom React hooks
-  types/        # Shared, cross-cutting TypeScript types
-  utils/        # Small, pure, dependency-free helper functions
-  config/       # App configuration, including validated env var access
+app/            # Routing: public site (hospitals, departments, doctors,
+                # facilities, guides, medical knowledge, OPD schedules,
+                # search) and unauthenticated /admin/* CRUD pages
+lib/            # Server-side data-access helpers that call the API server
+components/     # Shared, reusable UI components
 ```
 
-Each folder that has no content yet includes a `README.md` or a placeholder
-file with a `TODO(...)` comment explaining what belongs there and why it's
-still empty — this is intentional. Product requirements, database schemas,
-authentication, and business logic have not been designed yet and should not
-be assumed or scaffolded ahead of time.
+Product requirements, authentication, and business logic beyond what's been
+explicitly requested have not been designed yet and should not be assumed or
+scaffolded ahead of time.
 
 ## Code quality
 
@@ -78,10 +70,9 @@ be assumed or scaffolded ahead of time.
 Each artifact manages its own environment variables, scoped to what it
 actually needs:
 
-- `artifacts/atlas-web/.env.example` documents client-side (`VITE_`-prefixed)
-  variables, validated centrally in `artifacts/atlas-web/src/config/env.ts`.
-- `artifacts/api-server` and `lib/db` read server-side variables directly
-  from `process.env` (e.g. `DATABASE_URL`) — see `replit.md`.
+- `artifacts/atlas-next`, `artifacts/api-server`, and `lib/db` read
+  server-side variables directly from `process.env` (e.g. `DATABASE_URL`) —
+  see `replit.md`.
 
 Never commit `.env`, `.env.local`, or any file containing real secrets — they
 are already covered by `.gitignore`. Use Replit's secret management for real
